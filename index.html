@@ -447,6 +447,10 @@ body{background:var(--desk);color:var(--ui);font-family:var(--f-word);overflow:h
 @media (prefers-reduced-motion:reduce){.hprev{animation:none;filter:drop-shadow(0 0 4px #ffc21a)}}
 .task.done{background:#e8f6ec}
 .task .tn{font-weight:800;font-size:15px}
+.task.medal{flex-direction:row;align-items:center;gap:10px}.task.medal:not(.got) .medal-ico{filter:grayscale(1);opacity:.45}.medal-ico{font-size:28px;line-height:1;width:34px;text-align:center}.medal-info{flex:1;min-width:0}
+.medal-tiers{display:flex;gap:4px}.medal-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#8a8f96;background:#e7e1d1;box-sizing:border-box}
+.medal-dot.on{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35)}.medal-dot.t0.on{background:#c47f3f}.medal-dot.t1.on{background:#8e9aa8}.medal-dot.t2.on{background:#e5a50a}
+.hp-story{font-size:13px;font-weight:700;color:#7a8290;background:#f3ecd9;border-radius:10px;padding:6px 10px}.hp-story b{color:#2f3640}.hp-story.ok{color:#157a33;background:#e8f6ec}
 .task .tc{display:inline-flex;align-items:center;gap:5px;font-weight:900;color:#2f6fe0;font-size:16px;white-space:nowrap}
 .task .tdo{font-family:var(--f-display);border:0;border-radius:11px;padding:10px 14px;font-weight:900;font-size:14px;color:#fff;background:#22b14c;box-shadow:0 3px 0 #157a33;cursor:pointer;white-space:nowrap}
 .task .tdo:disabled{background:#bfc6cf;box-shadow:0 3px 0 #9aa3ac;cursor:default}
@@ -1185,6 +1189,7 @@ let busy=false,ovOpen=false,fresh=new Set(),flipId=null,toastTimer=null,dailyMod
 let PROG={level:1,best:{},coins:150,tokens:0,home:{},daily:{},bonus:{}};
 try{const p=JSON.parse(localStorage.getItem('kartoteka:prog')||'null');if(p&&p.level)PROG=Object.assign(PROG,p)}catch(e){}
 PROG.tokens=PROG.tokens||0;PROG.home=PROG.home||{};PROG.home.done=PROG.home.done||{};PROG.home.choice=PROG.home.choice||{};PROG.home.rewarded=PROG.home.rewarded||{};PROG.daily=PROG.daily||{};PROG.bonus=PROG.bonus||{};PROG.album=PROG.album||{};PROG.chest=PROG.chest||{};PROG.streak=PROG.streak||0;PROG.ny=PROG.ny||{snow:0,claimed:{},deco:{},season:0,intro:0};PROG.ny.claimed=PROG.ny.claimed||{};PROG.ny.deco=PROG.ny.deco||{};PROG.mini=PROG.mini||{};PROG.mini.best=PROG.mini.best||{};PROG.mini.plays=PROG.mini.plays||{};
+PROG.st=PROG.st||{};PROG.medals=PROG.medals||{};PROG.story=PROG.story||{};
 {const mb=Object.keys(PROG.best).reduce((m,k)=>Math.max(m,+k),0);PROG.top=Math.max(PROG.top||1,PROG.level||1,mb+1)}
 let NEWS_GRANT=-1;if(PROG.news!=='v9'){const had=Object.keys(PROG.best).length>0||(PROG.level||1)>1;NEWS_GRANT=had?(PROG.migr?0:Math.min(15,Object.keys(PROG.best).length)):-1;PROG.tokens+=Math.max(0,NEWS_GRANT);PROG.migr=1;PROG.news='v9';try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
 let NEWS12=false;if(PROG.news!=='v12'){const had=Object.keys(PROG.best).length>0||(PROG.level||1)>1;if(had&&!PROG.gift12){PROG.coins+=300;PROG.gift12=1;NEWS12=true}PROG.news='v12';try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
@@ -1252,7 +1257,7 @@ function obst(o,html){
 const BONUS_MSG={coin:'🪙 Монетка! +5 монет',gold:'✨ Золотое слово! +5 монет',time:'⏳ Песочные часы! +3 хода',bulb:'💡 Лампочка! Следующая подсказка бесплатно'};
 function takeBonuses(){if(!S.bq||!S.bq.length)return;const msgs=[];let add=0;
   let sn=0;S.bq.forEach(b=>{if(b==='snow'){sn++;return}if(b==='coin')add+=5;if(b==='gold')add+=5;msgs.push(BONUS_MSG[b])});S.bq=[];
-  if(sn){nyS().snow+=sn;saveProg();msgs.push('❄ '+(sn>1?'+'+sn+' снежинки':'Снежинка')+' для ярмарки')}
+  if(sn){nyS().snow+=sn;PROG.st.snow=(PROG.st.snow||0)+sn;saveProg();msgs.push('❄ '+(sn>1?'+'+sn+' снежинки':'Снежинка')+' для ярмарки')}
   if(add){PROG.coins+=add;saveProg();const el=$('#coins');if(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}
   try{sfx('coin')}catch(e){}setTimeout(()=>toast(msgs.join(' · ')),60);
 }
@@ -1479,15 +1484,17 @@ function win(){
   if(dailyMode)return dailyWin();
   const st=starsFor();const prev=PROG.best[S.L]||0;if(st>prev)PROG.best[S.L]=st;
   const left=Math.max(0,S.limit-S.moves);
-  PROG.streak=(PROG.streak||0)+1;const sb=PROG.streak>=2?Math.min(PROG.streak,6)*5:0;
+  PROG.streak=(PROG.streak||0)+1;PROG.st.maxStreak=Math.max(PROG.st.maxStreak||0,PROG.streak);if(!S.helped)PROG.st.clean=(PROG.st.clean||0)+1;const sb=PROG.streak>=2?Math.min(PROG.streak,6)*5:0;
   const reward=20+st*10+left+sb;PROG.coins+=reward;
   const tok=1+(st>=3?1:0);PROG.tokens+=tok;
   const extra=[];let boss=0;
   if(S.L%10===0&&!PROG.chest[S.L]){boss=1;PROG.chest[S.L]=1;PROG.coins+=150;PROG.tokens+=3;extra.push(`🧰 <b>Сундук за ${S.L} уровней:</b> +150 монет и +3 жетона!<br>А ещё один сундук на выбор из трёх.`)}
   {const sn=Object.keys(S.got).filter(k=>S.cards[k]&&S.cards[k].b==='snow').length;
    if(sn)extra.push(`<span class="nywin"><b>+${sn} ❄</b> для новогодней ярмарки, всего ${nyS().snow}</span>`)}
-  const q=[].concat(questEv('win'),st>=3?questEv('star3'):[],S.helped?[]:questEv('nohelp'));
+  const tp=levelPlan(S.L).type;
+  const q=[].concat(questEv('win'),st>=3?questEv('star3'):[],S.helped?[]:questEv('nohelp'),questEv('t_'+tp),S.helped?[]:questEv('tnh_'+tp));
   q.forEach(t=>extra.push(`📋 Задание выполнено: «${t}» — заберите награду в «Заданиях».`));
+  {const mm=medalMsg();if(mm)extra.push('🏅 '+mm)}
   PROG.top=Math.max(PROG.top||1,S.L+1);
   const next=S.L+1<PROG.top?PROG.top:S.L+1;
   PROG.level=next;saveProg();try{localStorage.removeItem('kartoteka:game14')}catch(e){}
@@ -2378,6 +2385,7 @@ function houseScreen(ri){
     const can=PROG.tokens>=cur.cost;
     panel=`<section class="hpanel" data-cur="${cur.id}"><div class="hp-head"><div><div class="hp-eyebrow">Следующая задача</div><h3 class="hp-name">${cur.name}</h3></div><span class="hp-cost">${tokN(cur.cost)}</span></div>
       ${optsHtml(cur)}<div class="hp-hint">Нажмите на вариант, чтобы примерить</div>
+      ${storyLine(room)}
       ${can?'':`<p class="hp-why" id="hpWhy">Нужно ещё ${cur.cost-PROG.tokens} жетонов, их дают за уровни</p>`}
       <button class="hp-buy" data-do="${cur.id}" type="button" aria-describedby="hpWhy" ${can?'':'disabled'}>Сделать за ${tokN(cur.cost)}</button>
       ${room.tasks.filter(t=>t!==cur&&!PROG.home.done[t.id]).length?`<div class="hp-next">Дальше в этой комнате: <b>${room.tasks.filter(t=>t!==cur&&!PROG.home.done[t.id]).slice(0,3).map(t=>t.name).join(', ')}</b></div>`:''}
@@ -2413,6 +2421,7 @@ function houseScreen(ri){
     let msg=`Готово: ${t.name}.`;const hq=questEv('house');if(hq.length)msg+=` Задание выполнено: ${hq[0]}.`;sfx('coin');
     if(roomDone(room)&&!PROG.home.rewarded[room.id]){PROG.home.rewarded[room.id]=true;const rc=100+ri*20;PROG.coins+=rc;msg=`Комната готова: ${room.name}! +${rc} монет.`+(ri<HOME.length-1?` Открыто: ${HOME[ri+1].name}.`:'')}
     if(HOME.every(roomDone)&&!PROG.home.rewarded.all){PROG.home.rewarded.all=true;PROG.coins+=2000;msg='🎉 Новоселье! Весь дом и участок обустроены. +2000 монет. Бабушка была бы счастлива.'}
+    {const mm=medalMsg();if(mm)msg+=' 🏅 '+mm}
     saveProg();houseScreen(ri);toast(msg);
     setTimeout(()=>{HNEW=null},1500);
     confetti(innerWidth/2,innerHeight*.35,roomDone(room)?150:40);
@@ -2425,7 +2434,7 @@ function dailyDone(){return PROG.daily.date===today()}
 function startDaily(){closeOv();loadLevel(dailyNum(),false,true);toast(dailyDone()?'Уровень дня уже пройден. Можно сыграть ещё раз, но без награды.':'Уровень дня: за победу +60 монет и +3 жетона.')}
 function dailyWin(){
   const st=starsFor(),first=!dailyDone();
-  if(first){PROG.coins+=60;PROG.tokens+=3;PROG.daily={date:today()};questEv('daily');saveProg()}
+  if(first){PROG.coins+=60;PROG.tokens+=3;PROG.daily={date:today()};PROG.st.daily=(PROG.st.daily||0)+1;questEv('daily');saveProg()}
   questEv('win');sfx('win');
   openOv(`<div class="band"><div class="eyebrow">Уровень дня</div><h2>${first?'Пройден!':'Пройден ещё раз'}</h2>
      <div class="bigstars">${[0,1,2].map(k=>`<span class="st${k<st?'':' off'}">★</span>`).join('')}</div></div>
@@ -2461,7 +2470,7 @@ function openBonus(){
    </div>`);
   $('#oLater').onclick=()=>{closeOv();homeMenu()};
   const c=$('#oClaim');if(c)c.onclick=()=>{
-    PROG.coins+=g[0];PROG.tokens+=g[1];PROG.bonus={date:today(),streak:day};saveProg();
+    PROG.coins+=g[0];PROG.tokens+=g[1];PROG.bonus={date:today(),streak:day};PROG.st.gifts=(PROG.st.gifts||0)+1;saveProg();
     closeOv();homeMenu();confetti(innerWidth/2,innerHeight*.3,120);
     toast(`Подарок получен: +${g[0]} монет${g[1]?' и +'+g[1]+' жетона':''}.`);
   };
@@ -2593,7 +2602,7 @@ function sfx(k){
   }catch(e){}
 }
 
-/* ---------- Задания дня ---------- */
+/* ---------- Задания дня и недели ---------- */
 const QUESTS=[
  {id:'win3',text:'Пройдите 3 уровня',goal:3,ev:'win',r:[40,1]},
  {id:'win5',text:'Пройдите 5 уровней',goal:5,ev:'win',r:[80,2]},
@@ -2607,31 +2616,161 @@ const QUESTS=[
  {id:'ord2',text:'Соберите 2 категории «по порядку»',goal:2,ev:'ordcat',r:[50,1]},
  {id:'pic3',text:'Соберите 3 категории с картинками',goal:3,ev:'piccat',r:[40,1]},
  {id:'house',text:'Выполните задание в «Моём доме»',goal:1,ev:'house',r:[30,1]},
+ // задания на типы уровней: tp нужен, чтобы не выдавать тип, до которого игрок ещё не дошёл
+ {id:'tlocks',text:'Пройдите 2 уровня Замки',goal:2,ev:'t_locks',tp:'locks',r:[60,1]},
+ {id:'tice',text:'Пройдите 2 ледяных уровня',goal:2,ev:'t_ice',tp:'ice',r:[60,1]},
+ {id:'tdeck',text:'Пройдите уровень Колода',goal:1,ev:'t_deck',tp:'deck',r:[50,1]},
+ {id:'tpics',text:'Пройдите уровень Картинки',goal:1,ev:'t_pics',tp:'pics',r:[50,1]},
+ {id:'torder',text:'Пройдите уровень По порядку',goal:1,ev:'t_order',tp:'order',r:[50,1]},
+ {id:'ttight',text:'Пройдите уровень Тесно',goal:1,ev:'t_tight',tp:'tight',r:[50,1]},
+ {id:'tsprint',text:'Пройдите уровень Спринт без подсказок',goal:1,ev:'tnh_sprint',tp:'sprint',r:[70,1]},
 ];
-function qdef(id){return QUESTS.find(q=>q.id===id)}
+const WQUESTS=[
+ {id:'wwin15',text:'Пройдите 15 уровней',goal:15,ev:'win',r:[150,4]},
+ {id:'wcat40',text:'Соберите 40 категорий',goal:40,ev:'cat',r:[150,4]},
+ {id:'wboss3',text:'Победите 3 боссов',goal:3,ev:'t_boss',tp:'boss',r:[220,6]},
+ {id:'wmini5',text:'Сыграйте в 5 мини-игр',goal:5,ev:'mini',r:[120,4]},
+ {id:'whouse5',text:'Выполните 5 задач в доме',goal:5,ev:'house',r:[150,5]},
+ {id:'wstar5',text:'Получите три звезды на 5 уровнях',goal:5,ev:'star3',r:[180,5]},
+ {id:'wnohelp5',text:'Пройдите 5 уровней без помощников',goal:5,ev:'nohelp',r:[180,5]},
+ {id:'wdaily3',text:'Пройдите уровень дня 3 раза',goal:3,ev:'daily',r:[150,4]},
+ {id:'wlocks4',text:'Пройдите 4 уровня Замки',goal:4,ev:'t_locks',tp:'locks',r:[160,4]},
+];
+function qdef(id){return QUESTS.find(q=>q.id===id)||WQUESTS.find(q=>q.id===id)}
+// тип уровня предлагаем, только если игрок уже мог до него дойти (после 20 уровня)
+function typeReach(t){const top=PROG.top||PROG.level||1;if(top<=20)return false;if(t==='boss')return top>=30;for(let L=21;L<=Math.min(top,400);L++)if(levelPlan(L).type===t)return true;return false}
+function pickQ(src,seed,n){
+  let h=17;for(const ch of seed)h=(h*131+ch.charCodeAt(0))>>>0;
+  const pool=src.filter(q=>!q.tp||typeReach(q.tp)),list=[],ev={};
+  while(list.length<n&&pool.length){h=(Math.imul(h,1103515245)+12345)>>>0;const q=pool.splice(h%pool.length,1)[0];if(ev[q.ev])continue;ev[q.ev]=1;list.push({id:q.id,p:0,c:0})}
+  return list;
+}
 function questsToday(){
   const t=today();
-  if(!PROG.quests||PROG.quests.date!==t){
-    let h=17;for(const ch of t)h=(h*131+ch.charCodeAt(0))>>>0;
-    const pool=QUESTS.slice(),list=[],ev={};
-    while(list.length<3&&pool.length){h=(Math.imul(h,1103515245)+12345)>>>0;const q=pool.splice(h%pool.length,1)[0];if(ev[q.ev])continue;ev[q.ev]=1;list.push({id:q.id,p:0,c:0})}
-    PROG.quests={date:t,list,bonus:0};saveProg();
-  }
+  if(!PROG.quests||PROG.quests.date!==t){PROG.quests={date:t,list:pickQ(QUESTS,t,3),bonus:0};saveProg()}
   return PROG.quests;
 }
-function questEv(ev,n){const Q=questsToday(),done=[];Q.list.forEach(x=>{const d=qdef(x.id);if(d.ev===ev&&x.p<d.goal){x.p=Math.min(d.goal,x.p+(n||1));if(x.p>=d.goal)done.push(d.text)}});if(done.length)saveProg();return done}
-function questsReady(){const Q=questsToday();return Q.list.filter(x=>!x.c&&x.p>=qdef(x.id).goal).length+(Q.list.every(x=>x.c)&&!Q.bonus?1:0)}
+// неделя с понедельника по воскресенье, left считает и сегодняшний день
+function weekInfo(){const[y,m,d]=today().split('-').map(Number),dt=new Date(y,m-1,d),w=(dt.getDay()+6)%7;dt.setDate(d-w);return{key:dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'),left:7-w}}
+function questsWeek(){
+  const w=weekInfo();
+  if(!PROG.week||PROG.week.key!==w.key){PROG.week={key:w.key,list:pickQ(WQUESTS,w.key,3)};saveProg()}
+  return PROG.week;
+}
+function questEv(ev,n,c){
+  const done=[];
+  [questsToday().list,questsWeek().list].forEach(l=>l.forEach(x=>{const d=qdef(x.id);if(d&&d.ev===ev&&x.p<d.goal){x.p=Math.min(d.goal,x.p+(n||1));if(x.p>=d.goal)done.push(d.text)}}));
+  const s=ev==='cat'?storyEv(c):'';if(s)done.push(s);
+  saveProg();return done;
+}
+function questsReady(){const Q=questsToday(),W=questsWeek(),rd=l=>l.filter(x=>!x.c&&x.p>=qdef(x.id).goal).length;return rd(Q.list)+rd(W.list)+(Q.list.every(x=>x.c)&&!Q.bonus?1:0)}
+function qRow(x,key){const d=qdef(x.id),ok=x.p>=d.goal;return `<div class="task${x.c?' done':''}"><div style="flex:1;min-width:0"><div class="tn">${d.text}</div><div class="qbar"><i style="width:${Math.round(100*x.p/d.goal)}%"></i></div><div class="qmeta">${x.p} из ${d.goal} · награда ${d.r[0]} <i class="coin"></i>${d.r[1]?` + ${d.r[1]} <i class="tok"></i>`:''}</div></div>${x.c?'<span class="check" aria-label="Получено">✓</span>':`<button class="tdo" data-q="${key}" type="button" ${ok?'':'disabled'}>${ok?'Забрать':'В процессе'}</button>`}</div>`}
 function questsScreen(){
-  const Q=questsToday(),all=Q.list.every(x=>x.c);
-  const rows=Q.list.map((x,i)=>{const d=qdef(x.id),ok=x.p>=d.goal;return `<div class="task${x.c?' done':''}"><div style="flex:1;min-width:0"><div class="tn">${d.text}</div><div class="qbar"><i style="width:${Math.round(100*x.p/d.goal)}%"></i></div><div class="qmeta">${x.p} из ${d.goal} · награда ${d.r[0]} <i class="coin"></i>${d.r[1]?` + ${d.r[1]} <i class="tok"></i>`:''}</div></div>${x.c?'<span class="check" aria-label="Получено">✓</span>':`<button class="tdo" data-q="${i}" type="button" ${ok?'':'disabled'}>${ok?'Забрать':'В процессе'}</button>`}</div>`}).join('');
+  const Q=questsToday(),W=questsWeek(),wk=weekInfo(),all=Q.list.every(x=>x.c);
+  const rows=Q.list.map((x,i)=>qRow(x,'d'+i)).join(''),wrows=W.list.map((x,i)=>qRow(x,'w'+i)).join('');
   openOv(`<div class="band blue"><div class="eyebrow">Новые задания каждый день</div><h2>Задания дня</h2></div>
    <div class="sbody"><div class="tasks">${rows}
      <div class="task${Q.bonus?' done':''}"><div style="flex:1"><div class="tn">🎉 Все три задания</div><div class="qmeta">награда 100 <i class="coin"></i> + 3 <i class="tok"></i></div></div>${Q.bonus?'<span class="check">✓</span>':`<button class="tdo" id="qAll" type="button" ${all?'':'disabled'}>${all?'Забрать':'Сначала все три'}</button>`}</div></div>
-     <div class="acts2"><button class="sbtn soft" id="oHome" type="button">Главная</button><button class="sbtn go" id="oPlayQ" type="button">Играть</button></div></div>`);
+     <h3 class="ah">Задания недели <span>${wk.left===1?'последний день':'осталось '+wk.left+' '+plural(wk.left,'день','дня','дней')}</span></h3>
+     <div class="tasks">${wrows}</div>
+     <div class="acts2"><button class="sbtn soft" id="oHome" type="button">Главная</button><button class="sbtn soft" id="oMedals" type="button">🏅 Медали</button><button class="sbtn go" id="oPlayQ" type="button">Играть</button></div></div>`);
   $('#oHome').onclick=()=>{closeOv();homeMenu()};
+  $('#oMedals').onclick=()=>{closeOv();medalsScreen()};
   $('#oPlayQ').onclick=closeOv;
-  $('#ovHost').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const x=Q.list[+b.dataset.q],d=qdef(x.id);if(x.c||x.p<d.goal)return;x.c=1;PROG.coins+=d.r[0];PROG.tokens+=d.r[1];saveProg();sfx('coin');questsScreen();toast(`Награда: +${d.r[0]} монет${d.r[1]?' и +'+d.r[1]+' жет.':''}.`)});
+  $('#ovHost').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const wkly=b.dataset.q[0]==='w',x=(wkly?W:Q).list[+b.dataset.q.slice(1)],d=qdef(x.id);if(x.c||x.p<d.goal)return;x.c=1;PROG.coins+=d.r[0];PROG.tokens+=d.r[1];
+    if(wkly)PROG.st.week=(PROG.st.week||0)+1;else PROG.st.quest=(PROG.st.quest||0)+1;
+    const mm=medalMsg();saveProg();sfx('coin');questsScreen();toast(`Награда: +${d.r[0]} монет${d.r[1]?' и +'+d.r[1]+' '+plural(d.r[1],'жетон','жетона','жетонов'):''}.${mm?' 🏅 '+mm:''}`)});
   const qa=$('#qAll');if(qa)qa.onclick=()=>{if(!all||Q.bonus)return;Q.bonus=1;PROG.coins+=100;PROG.tokens+=3;saveProg();sfx('coin');questsScreen();confetti(innerWidth/2,innerHeight*.3,120);toast('Все задания дня выполнены: +100 монет и +3 жетона!')};
+}
+
+/* ---------- Сюжетные задания дома ---------- */
+// комната: [кого обустроить, сколько категорий, о чём они, список тем]; без списка считаем любые категории
+const STORY={
+ liv:['гостиную',10],kit:['кухню',3,'про еду',['Фрукты','Овощи','Ягоды','Напитки','Сладости','Специи','Крупы','Выпечка','Сыры','Молочное','Супы','Пасты','Соусы','Десерты','Морепродукты','Салаты','Блины и начинки','Мороженое','Колбасы','Блюда мира','Шашлыки','Цитрусовые','Орехи','Грибы']],
+ bed:['спальню',3,'про одежду и ткани',['Одежда','Ткани','Обувь','Головные уборы','Аксессуары']],
+ bath:['ванную',2,'про ванную и уход',['Ванная','Косметика','Причёски','Спа','Баня','Запахи']],
+ kid:['детскую',3,'про игрушки и сказки',['Игрушки','Детская площадка','Сказки','Мультфильмы','Детство','Детёныши','Настольные игры','Цирк']],
+ off:['кабинет',3,'про офис и школу',['Офис','Канцелярия','Компьютер','Интернет','Школа','Школьные предметы','Банк','Электроника']],
+ hall:['прихожую',3,'про одежду и обувь',['Обувь','Одежда','Головные уборы','Аксессуары','Погода']],
+ din:['столовую',3,'про посуду и напитки',['Посуда','Кухонная утварь','Кухня','Напитки','Чай','Кофе']],
+ guest:['гостевую',12],
+ lib:['библиотеку',3,'про книги',['Литература','Писатели','Поэзия','Библиотека','Детективы','Части речи']],
+ mus:['музыкальную',3,'про музыку',['Музыка','Жанры музыки','Композиторы','Музыкальные термины','Оркестр','Танцы','Балет']],
+ cons:['зимний сад',3,'про растения',['Цветы','Деревья','Комнатные растения','Травы','Полевые цветы','Хвойные','Пальмы и экзотика','Сад']],
+ att:['чердак',15],
+ pan:['кладовую',3,'про припасы',['Крупы','Специи','Орехи','Овощи','Грибы','Ягоды']],
+ gar:['сад',3,'про деревья и цветы',['Деревья','Цветы','Сад','Полевые цветы','Хвойные']],
+ ver:['веранду',3,'про чай и отдых',['Чай','Кофе','Десерты','Пикник']],
+ veg:['огород',3,'про овощи и грядки',['Огород','Овощи','Деревенские дела','Травы']],
+ pond:['пруд',3,'про воду и рыб',['Рыбы','Водоёмы','Морские жители','Реки России','Рыбалка','Птицы']],
+ gaz:['беседку',3,'про отдых и игры',['Шашлыки','Пикник','Настольные игры','Карточные игры']],
+ yard:['двор и гараж',3,'про машины и инструменты',['Автомобиль','Автомарки','Мастерская','Транспорт','Ремонт']],
+ play:['детскую площадку',3,'про игры и спорт',['Детская площадка','Игрушки','Спорт']],
+ orch:['пасеку и сад',3,'про насекомых и фрукты',['Насекомые','Бабочки','Фрукты','Сад','Цитрусовые']],
+ gh:['теплицу',3,'про овощи и цветы',['Овощи','Огород','Цветы','Комнатные растения']],
+};
+function storyDef(room){
+  const s=STORY[room.id];if(!s)return null;const[acc,goal,lab,names]=s,w=`${goal} ${plural(goal,'категорию','категории','категорий')}${lab?' '+lab:''}`;
+  return{goal,names,t:names?2:3,short:'Соберите '+w,text:`Чтобы обустроить ${acc}, соберите ${w}`};
+}
+// сюжетное задание всегда у первой ещё не готовой комнаты
+function storyRoom(){return HOME.find(r=>!roomDone(r))}
+function storyEv(c){
+  const r=storyRoom(),d=r&&c&&storyDef(r);if(!d)return '';
+  const st=PROG.story[r.id]||(PROG.story[r.id]={p:0,d:0});
+  if(st.d||(d.names&&!d.names.includes(c.name)))return '';
+  if(++st.p<d.goal)return '';
+  st.d=1;PROG.tokens+=d.t;return `${d.short} (+${d.t} жет.)`;
+}
+function storyLine(room){
+  if(room!==storyRoom())return '';const d=storyDef(room);if(!d)return '';const st=PROG.story[room.id]||{p:0,d:0};
+  return st.d?`<div class="hp-story ok">Задание выполнено: ${d.short.charAt(0).toLowerCase()+d.short.slice(1)}</div>`:`<div class="hp-story"><b>Задание:</b> ${d.text}. ${st.p} из ${d.goal}, награда +${d.t} <i class="tok"></i></div>`;
+}
+
+/* ---------- Медали ---------- */
+const MEDAL_T=['бронза','серебро','золото'],MEDAL_I=['🥉','🥈','🥇'],MEDAL_R=[[20,0],[40,1],[80,2]];
+const MEDALS=[
+ {id:'lv',ico:'🎯',name:'Ветеран',d:'Пройдите уровни',t:[50,100,300],v:()=>Object.keys(PROG.best).length},
+ {id:'boss',ico:'👑',name:'Охотник на боссов',d:'Победите боссов',t:[3,10,25],v:()=>Object.keys(PROG.best).filter(k=>+k>20&&k%10===0).length},
+ {id:'star',ico:'⭐',name:'Звёздный путь',d:'Соберите звёзды',t:[60,200,500],v:totalStars},
+ {id:'star3',ico:'🌟',name:'Мастер трёх звёзд',d:'Три звезды на уровнях',t:[20,60,150],v:()=>Object.values(PROG.best).filter(b=>b>=3).length},
+ {id:'clean',ico:'🧠',name:'Без джокера',d:'Уровни без помощников',t:[10,40,120],v:()=>PROG.st.clean||0},
+ {id:'type',ico:'🧩',name:'На все руки',d:'Разные типы уровней',t:[4,7,9],v:()=>{const s=new Set();Object.keys(PROG.best).forEach(k=>{if(+k>20)s.add(levelPlan(+k).type)});return s.size}},
+ {id:'alb',ico:'📚',name:'Коллекционер',d:'Темы в альбоме',t:[20,60,150],v:()=>Object.keys(PROG.album).length},
+ {id:'albp',ico:'🖼',name:'Фотоальбом',d:'Темы с картинками',t:[5,15,30],v:()=>Object.keys(PROG.album).filter(k=>k.endsWith('|p')).length},
+ {id:'room',ico:'🏠',name:'Хозяин дома',d:'Обустройте комнаты',t:[1,6,23],v:()=>HOME.filter(roomDone).length},
+ {id:'htask',ico:'🔨',name:'Мастеровой',d:'Задачи в доме',t:[12,60,150],v:()=>homeStats().done},
+ {id:'mini',ico:'🎮',name:'Игроман',d:'Сыграйте в мини-игры',t:[10,40,120],v:()=>PROG.st.mini||0},
+ {id:'rec',ico:'🏆',name:'Рекордсмен',d:'Рекорды в мини-играх',t:[1,3,4],v:()=>MINI.filter(g=>g.id!=='wheel'&&PROG.mini.best[g.id]>0).length},
+ {id:'streak',ico:'🔥',name:'Серия побед',d:'Победы подряд',t:[3,7,15],v:()=>Math.max(PROG.st.maxStreak||0,PROG.streak||0)},
+ {id:'snow',ico:'❄',name:'Снежная королева',d:'Снежинки для ярмарки',t:[10,50,150],v:()=>Math.max(PROG.st.snow||0,PROG.ny.snow||0)},
+ {id:'quest',ico:'📋',name:'Исполнитель',d:'Задания дня',t:[10,50,150],v:()=>PROG.st.quest||0},
+ {id:'week',ico:'📅',name:'Герой недели',d:'Задания недели',t:[3,12,40],v:()=>PROG.st.week||0},
+ {id:'chest',ico:'🧰',name:'Кладоискатель',d:'Сундуки за уровни',t:[3,10,30],v:()=>Object.keys(PROG.chest).length},
+ {id:'daily',ico:'🗓',name:'Постоянство',d:'Уровни дня',t:[5,20,60],v:()=>PROG.st.daily||0},
+ {id:'gift',ico:'🎁',name:'Гость каждый день',d:'Ежедневные подарки',t:[7,30,100],v:()=>PROG.st.gifts||0},
+];
+const medalsHave=()=>MEDALS.reduce((a,m)=>a+(PROG.medals[m.id]||0),0);
+// выдаёт новые медали и возвращает текст для уведомления; у ветеранов первый вызов забирает всё заслуженное
+function medalMsg(){
+  const got=[];let c=0,t=0;
+  MEDALS.forEach(m=>{const v=m.v(),h=PROG.medals[m.id]||0;let k=h;while(k<3&&v>=m.t[k])k++;if(k>h){PROG.medals[m.id]=k;for(let i=h;i<k;i++){c+=MEDAL_R[i][0];t+=MEDAL_R[i][1];got.push([m,i])}}});
+  if(!got.length)return '';
+  PROG.coins+=c;PROG.tokens+=t;saveProg();mgCounters();
+  const rw=`+${c} монет${t?' и +'+t+' '+plural(t,'жетон','жетона','жетонов'):''}`;
+  return got.length===1?`Медаль: ${MEDAL_I[got[0][1]]} ${got[0][0].name}, ${rw}.`:`Новые медали: ${got.length}, ${rw}.`;
+}
+function medalsScreen(){
+  const mm=medalMsg(),have=medalsHave();
+  const rows=MEDALS.map(m=>{const v=m.v(),k=PROG.medals[m.id]||0,nx=m.t[Math.min(k,2)],pr=k>=3?100:Math.round(100*Math.min(1,v/nx));
+    return `<div class="task medal${k?' got':''}"><span class="medal-ico">${m.ico}</span><div class="medal-info"><div class="tn">${m.name}</div><div class="qmeta">${m.d}</div><div class="qbar"><i style="width:${pr}%"></i></div><div class="qmeta">${k>=3?'Все награды получены':`${Math.min(v,nx)} из ${nx} · ${MEDAL_T[k]}`}</div></div><div class="medal-tiers">${[0,1,2].map(i=>`<span class="medal-dot t${i}${i<k?' on':''}" title="${MEDAL_T[i]}">${m.t[i]}</span>`).join('')}</div></div>`}).join('');
+  openOv(`<div class="band"><div class="eyebrow">Награды за достижения</div><h2>Медали: ${have} из ${MEDALS.length*3}</h2></div>
+   <div class="sbody"><p class="note">Бронза: 20 монет, серебро: 40 монет и жетон, золото: 80 монет и 2 жетона.</p>
+     <div class="tasks">${rows}</div>
+     <div class="acts2"><button class="sbtn soft" id="oHome" type="button">Главная</button><button class="sbtn go" id="oQuests" type="button">Задания</button></div></div>`);
+  $('#oHome').onclick=()=>{closeOv();homeMenu()};
+  $('#oQuests').onclick=()=>{closeOv();questsScreen()};
+  if(mm){sfx('coin');toast('🏅 '+mm)}
 }
 
 /* ---------- Альбом тем ---------- */
@@ -2659,8 +2798,9 @@ function albumScreen(){
 /* ---------- События игры ---------- */
 function onCatDone(i){
   const sl=S.slots[i];if(!sl)return;const c=S.cats[sl.cat];
-  const msgs=[].concat(questEv('cat'),c.ord?questEv('ordcat'):[],c.pic?questEv('piccat'):[]).map(t=>`Задание выполнено: «${t}».`);
+  const msgs=[].concat(questEv('cat',1,c),c.ord?questEv('ordcat'):[],c.pic?questEv('piccat'):[]).map(t=>`Задание выполнено: «${t}».`);
   const a=albumAdd(c);if(a)msgs.unshift(a);
+  {const mm=medalMsg();if(mm)msgs.push('🏅 '+mm)}
   sfx('cat');if(msgs.length)toast(msgs.join(' '));
 }
 function nextChest(){return Math.ceil(Math.max(1,PROG.top||PROG.level||1)/10)*10}
@@ -2696,6 +2836,7 @@ function newsScreen(grant,after){
 
 function homeMenu(){
   if(dailyMode)loadLevel(PROG.level||1,true);
+  const mm=medalMsg();
   const resume=!!(S&&(S.L>1||S.moves>0)),hp=homeStats(),due=bonusDue(),qr=questsReady(),found=Object.keys(PROG.album).length;
   const nc=nextChest(),cprog=(PROG.top||PROG.level||1)-1-(nc-10);
   const inst=deferredPrompt?'<button class="sbtn soft" id="hInstall" type="button">⬇ Установить приложение</button>':'';
@@ -2712,6 +2853,7 @@ function homeMenu(){
      <div class="hrow"><button class="sbtn soft" id="hQuests" type="button">📋 Задания${qr?` <span class="badge2">${qr}</span>`:''}</button><button class="sbtn soft" id="hBonus" type="button">🎁 Подарок${due?' <span class="badge2">1</span>':' ✓'}</button></div>
      <div class="hrow"><button class="sbtn soft" id="hAlbum" type="button">📚 Альбом ${found}/${CATS.length}</button><button class="sbtn soft" id="hMini" type="button">🎮 Мини-игры${wheelFree()?' <span class="badge2">!</span>':''}</button></div>
      <div class="hrow"><button class="sbtn soft" id="hLevels" type="button">Уровни</button><button class="sbtn soft" id="hHelp" type="button">Правила</button></div>
+     <div class="hrow"><button class="sbtn soft" id="hMedals" type="button">🏅 Медали ${medalsHave()}/${MEDALS.length*3}</button></div>
      ${inst}
    </div>`);
   sheetBare();
@@ -2724,8 +2866,10 @@ function homeMenu(){
   $('#hBonus').onclick=()=>{closeOv();openBonus()};
   $('#hAlbum').onclick=()=>{closeOv();albumScreen()};
   $('#hMini').onclick=miniScreen;
+  $('#hMedals').onclick=()=>{closeOv();medalsScreen()};
   $('#hLevels').onclick=()=>{closeOv();levels()};
   $('#hHelp').onclick=()=>{closeOv();help()};
+  if(mm){sfx('coin');toast('🏅 '+mm)}
   const ib=$('#hInstall');if(ib)ib.onclick=async()=>{const d=deferredPrompt;deferredPrompt=null;ib.remove();try{d.prompt();await d.userChoice}catch(e){}};
 }
 
@@ -2787,12 +2931,12 @@ function mgFinish(id,score,max,info){
   const m=miniS(),full=(m.plays[id]||0)<MG_FULL;m.plays[id]=(m.plays[id]||0)+1;
   const prev=m.best[id]||0,nb=score>prev;if(nb)m.best[id]=score;
   const coins=full&&score>0?Math.max(5,Math.round(30*Math.min(1,score/max))):0;
-  PROG.coins+=coins;saveProg();mgCounters();
+  PROG.coins+=coins;PROG.st.mini=(PROG.st.mini||0)+1;saveProg();mgCounters();questEv('mini');const mm=medalMsg();
   const def=MINI.find(x=>x.id===id),left=miniLeft(id),good=score>=max*.7;
   sfx(good||nb?'win':'cat');
   openOv(`<div class="band ${good?'':'blue'}"><div class="eyebrow">${nb&&prev?'Новый рекорд!':'Игра окончена'}</div><h2>${def.name}</h2></div>
    <div class="sbody"><div class="stats2"><div class="stat"><span class="k">${info||'Очки'}</span><span class="v">${score}<small>/ ${max}</small></span></div><div class="stat gold"><span class="k">Монеты</span><span class="v"><i class="coin"></i>+${coins}</span></div></div>
-     <p class="note">${full?(left?`Награда за игру: ещё ${left} из ${MG_FULL} сегодня.`:'Это была последняя игра с наградой на сегодня.'):'Награда за сегодня уже получена, эта игра для удовольствия.'} Рекорд: ${m.best[id]||0}.</p>
+     <p class="note">${full?(left?`Награда за игру: ещё ${left} из ${MG_FULL} сегодня.`:'Это была последняя игра с наградой на сегодня.'):'Награда за сегодня уже получена, эта игра для удовольствия.'} Рекорд: ${m.best[id]||0}.${mm?'<br>🏅 '+mm:''}</p>
      <div class="acts2"><button class="sbtn soft" id="oBack" type="button">К играм</button><button class="sbtn go" id="oAgain" type="button">Ещё раз</button></div></div>`);
   if(good||nb)confetti(innerWidth/2,innerHeight*.3,90);
   $('#oBack').onclick=miniScreen;$('#oAgain').onclick=def.run;
