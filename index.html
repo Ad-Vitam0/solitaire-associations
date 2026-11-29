@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .card.gold{box-shadow:0 0 0 3px #f5c542,0 0 14px 3px rgba(255,200,40,.75),0 3px 0 rgba(0,0,0,.18)!important;animation:goldglow 1.6s ease-in-out infinite alternate}
 .card.gold::after{content:'🪙';position:absolute;right:3px;bottom:2px;font-size:13px;line-height:1}
 @keyframes goldglow{from{box-shadow:0 0 0 3px #f5c542,0 0 8px 2px rgba(255,200,40,.5)}to{box-shadow:0 0 0 3px #ffe08a,0 0 18px 5px rgba(255,200,40,.9)}}
@@ -35,7 +35,7 @@
   --f-mono:"Nunito","Trebuchet MS",system-ui,sans-serif;
   --gap:8px; --cw:80px; --ch:110px; --offup:29px; --offdown:10px;
 }
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation}
 body{background:var(--desk);color:var(--ui);font-family:var(--f-word);overflow:hidden;-webkit-tap-highlight-color:transparent}
 .app{height:100%;max-width:520px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:10px}
@@ -1053,6 +1053,8 @@ function applyJoker(){
 
 /* ---------- UI ---------- */
 const $=s=>document.querySelector(s);
+// без зума от двойного нажатия и щипка: в игре он только мешает
+['gesturestart','gesturechange','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 const TIP0=document.getElementById('tip').textContent;
 const app=$('#app'),slotsEl=$('#slots'),tabEl=$('#tableau'),stockEl=$('#stock'),wasteEl=$('#waste');
 let busy=false,ovOpen=false,fresh=new Set(),flipId=null,toastTimer=null,dailyMode=false;
