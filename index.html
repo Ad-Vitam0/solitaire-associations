@@ -470,6 +470,7 @@ body{background:var(--desk);color:var(--ui);font-family:var(--f-word);overflow:h
 .stats2.three{grid-template-columns:repeat(3,1fr)}
 .sndbtn{position:absolute;top:0;right:0;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.2);font-size:20px;cursor:pointer}
 .home{position:relative}
+@media (max-height:900px){.home{gap:9px}.hcards{height:92px}.home .hrow .sbtn{padding:10px 6px}}
 .chest{display:flex;flex-direction:column;gap:5px;width:min(320px,86vw);font-weight:800;font-size:14px;color:#eaffef}
 .cbar,.qbar{height:9px;border-radius:5px;background:rgba(0,0,0,.2);overflow:hidden}
 .cbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ffb21f)}
@@ -477,7 +478,21 @@ body{background:var(--desk);color:var(--ui);font-family:var(--f-word);overflow:h
 .qmeta{font-size:12.5px;color:#6a7480;font-weight:700;display:flex;align-items:center;gap:3px;flex-wrap:wrap}
 .badge2{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#ef4e3a;color:#fff;font-size:12px;font-weight:900;margin-left:4px}
 .wextra{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px;font-weight:700;font-size:14px;color:#3d4450;background:#fff3c4;border-radius:12px;padding:9px 11px}
-.ah{display:flex;justify-content:space-between;font-weight:900;font-size:16px;margin:14px 0 6px;color:#2f3640}.ah span{color:#6a7480;font-size:13px}
+.sppath{display:flex;flex-direction:column;gap:14px;margin:12px 0 8px}
+.sprow{display:flex;gap:2px;position:relative}.sprow.rev{flex-direction:row-reverse}
+.sprow::before{content:"";position:absolute;left:10%;right:10%;top:18px;height:6px;border-radius:3px;background:#e7e1d1}
+.spn{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;padding:0;font-family:inherit;color:#2f3640;cursor:pointer}
+.spc{width:42px;height:42px;box-sizing:border-box;border-radius:50%;background:#fffaf0;border:3px solid #cfc6b0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#7a8390;z-index:1}
+.spn.nxt .spc{border-color:#2f7ff0;color:#2f6fe0;box-shadow:0 0 0 3px rgba(47,127,240,.25)}
+.spn.open .spc{background:#ffb21f;border-color:#fff;color:#fff;box-shadow:0 0 0 3px #ffb21f}
+.spn.got .spc{background:#22b14c;border-color:#fff;color:#fff;box-shadow:0 0 0 2px #22b14c}
+.spn.big .spc{border-color:#e0a017;color:#b97a00;background:#fff3c4}.spn.big.open .spc{background:#ff8a1f;color:#fff}.spn.big.got .spc{background:#22b14c;color:#fff;border-color:#fff}
+.spr{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1px 5px;font-size:11.5px;font-weight:800;line-height:1.25;min-height:28px;align-content:flex-start}
+.spr .coin{width:11px;height:11px}.spr .tok{width:9px;height:9px;margin:0 1px}
+.spi{white-space:nowrap}.spn.got .spr{opacity:.5}
+.apgb{font-family:var(--f-display);border:0;border-radius:9px;padding:6px 12px;font-weight:900;font-size:13px;color:#fff;background:#22b14c;box-shadow:0 3px 0 #157a33;cursor:pointer}
+.apgall{width:100%;flex:none;margin:10px 0 0}
+.ah{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:16px;margin:14px 0 6px;color:#2f3640}.ah span{color:#6a7480;font-size:13px}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 .acard{background:#fff;border-radius:10px;padding:7px 9px;box-shadow:0 0 0 2px #f1e6cf;display:flex;flex-direction:column;gap:2px;min-width:0}
 .acard b{font-size:13.5px;color:#2f3640}.acard span{font-size:12px;color:#6a7480;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1189,11 +1204,13 @@ let busy=false,ovOpen=false,fresh=new Set(),flipId=null,toastTimer=null,dailyMod
 let PROG={level:1,best:{},coins:150,tokens:0,home:{},daily:{},bonus:{}};
 try{const p=JSON.parse(localStorage.getItem('kartoteka:prog')||'null');if(p&&p.level)PROG=Object.assign(PROG,p)}catch(e){}
 PROG.tokens=PROG.tokens||0;PROG.home=PROG.home||{};PROG.home.done=PROG.home.done||{};PROG.home.choice=PROG.home.choice||{};PROG.home.rewarded=PROG.home.rewarded||{};PROG.daily=PROG.daily||{};PROG.bonus=PROG.bonus||{};PROG.album=PROG.album||{};PROG.chest=PROG.chest||{};PROG.streak=PROG.streak||0;PROG.ny=PROG.ny||{snow:0,claimed:{},deco:{},season:0,intro:0};PROG.ny.claimed=PROG.ny.claimed||{};PROG.ny.deco=PROG.ny.deco||{};PROG.mini=PROG.mini||{};PROG.mini.best=PROG.mini.best||{};PROG.mini.plays=PROG.mini.plays||{};
-PROG.st=PROG.st||{};PROG.medals=PROG.medals||{};PROG.story=PROG.story||{};
+PROG.st=PROG.st||{};PROG.medals=PROG.medals||{};PROG.story=PROG.story||{};PROG.albumPg=PROG.albumPg||{};
 {const mb=Object.keys(PROG.best).reduce((m,k)=>Math.max(m,+k),0);PROG.top=Math.max(PROG.top||1,PROG.level||1,mb+1)}
-let NEWS_GRANT=-1;if(PROG.news!=='v9'){const had=Object.keys(PROG.best).length>0||(PROG.level||1)>1;NEWS_GRANT=had?(PROG.migr?0:Math.min(15,Object.keys(PROG.best).length)):-1;PROG.tokens+=Math.max(0,NEWS_GRANT);PROG.migr=1;PROG.news='v9';try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
+let NEWS_GRANT=-1;if(!PROG.news){const had=Object.keys(PROG.best).length>0||(PROG.level||1)>1;NEWS_GRANT=had?(PROG.migr?0:Math.min(15,Object.keys(PROG.best).length)):-1;PROG.tokens+=Math.max(0,NEWS_GRANT);PROG.migr=1;PROG.news='v9';try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
 let NEWS12=false;if(PROG.news!=='v12'){const had=Object.keys(PROG.best).length>0||(PROG.level||1)>1;if(had&&!PROG.gift12){PROG.coins+=300;PROG.gift12=1;NEWS12=true}PROG.news='v12';try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
-function saveProg(){try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
+// дата последнего визита нужна для подарка за возвращение: пока подарок не забран, дату не двигаем
+let RET=0;{const d=PROG.visit?dateDiffDays(PROG.visit,today()):0;if(d>=3)RET=d;else PROG.visit=today()}
+function saveProg(){if(!RET)PROG.visit=today();try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
 function saveGame(){try{localStorage.setItem('kartoteka:game14',JSON.stringify({L:S.L,nc:NC,ny:NYON?1:0,s:snap(),h:S.hist.slice(-60),g:S.got,fh:S.freeHints}))}catch(e){}}
 function loadLevel(L,resume,daily){
   let sv=null;if(resume){try{sv=JSON.parse(localStorage.getItem('kartoteka:game14')||'null')}catch(e){}}
@@ -1471,7 +1488,7 @@ function hideToast(){clearTimeout(toastTimer);$('#toastHost').innerHTML=''}
 function stuckToast(){toast('Похоже, ходов больше нет. Отмените ход, позовите джокера или начните уровень заново.',
   '<button class="btn primary" data-t="undo" type="button">Отменить ход</button><button class="btn" data-t="joker" type="button">Джокер · 60</button><button class="btn" data-t="restart" type="button">Заново</button><button class="btn" data-t="close" type="button">Закрыть</button>')}
 function openOv(html){hideToast();ovOpen=true;const host=$('#ovHost');host.innerHTML=`<div class="ov"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
-  host.querySelector('.ov').addEventListener('pointerdown',e=>{if(e.target.classList.contains('ov')&&!host.querySelector('.lose, .home, .mg'))closeOv()});
+  host.querySelector('.ov').addEventListener('pointerdown',e=>{if(e.target.classList.contains('ov')&&!host.querySelector('.lose, .home, .mg, .nodis'))closeOv()});
   const f=host.querySelector('.sbtn.go')||host.querySelector('.lv.cur')||host.querySelector('.sbtn');if(f)f.focus({preventScroll:true});const sh=host.querySelector('.sheet');if(sh)sh.scrollTop=0}
 function closeOv(){ovOpen=false;$('#ovHost').innerHTML='';if(pendingNote)setTimeout(flushNote,300)}
 function starsFor(){
@@ -1494,6 +1511,7 @@ function win(){
   const tp=levelPlan(S.L).type;
   const q=[].concat(questEv('win'),st>=3?questEv('star3'):[],S.helped?[]:questEv('nohelp'),questEv('t_'+tp),S.helped?[]:questEv('tnh_'+tp));
   q.forEach(t=>extra.push(`📋 Задание выполнено: «${t}» — заберите награду в «Заданиях».`));
+  {const sm=seasonAdd(st);if(sm)extra.push(sm)}
   {const mm=medalMsg();if(mm)extra.push('🏅 '+mm)}
   PROG.top=Math.max(PROG.top||1,S.L+1);
   const next=S.L+1<PROG.top?PROG.top:S.L+1;
@@ -2435,11 +2453,12 @@ function startDaily(){closeOv();loadLevel(dailyNum(),false,true);toast(dailyDone
 function dailyWin(){
   const st=starsFor(),first=!dailyDone();
   if(first){PROG.coins+=60;PROG.tokens+=3;PROG.daily={date:today()};PROG.st.daily=(PROG.st.daily||0)+1;questEv('daily');saveProg()}
-  questEv('win');sfx('win');
+  questEv('win');sfx('win');const sm=seasonAdd(st);
   openOv(`<div class="band"><div class="eyebrow">Уровень дня</div><h2>${first?'Пройден!':'Пройден ещё раз'}</h2>
      <div class="bigstars">${[0,1,2].map(k=>`<span class="st${k<st?'':' off'}">★</span>`).join('')}</div></div>
    <div class="sbody">
      ${first?`<div class="stats2"><div class="stat gold"><span class="k">Монеты</span><span class="v"><i class="coin"></i>+60</span></div><div class="stat blue"><span class="k">Жетоны</span><span class="v"><i class="tok"></i>+3</span></div></div>`:''}
+     ${sm?`<div class="wextra"><div>${sm}</div></div>`:''}
      <p class="note">${first?'Новый уровень дня появится завтра.':'Награду за сегодня вы уже получили. Новый уровень дня — завтра.'}</p>
      <div class="acts2"><button class="sbtn soft" id="oHouse" type="button">🏠 Дом</button><button class="sbtn go" id="oClose" type="button">В меню</button></div>
    </div>`);
@@ -2458,7 +2477,23 @@ function bonusStreak(){
   if(d<=0)return PROG.bonus.streak||1;
   return d===1?((PROG.bonus.streak||1)%7)+1:1;
 }
+const KEEP_COST=3;let keepSkip=false;
+const dayBefore=t=>{const p=t.split('-').map(Number);return new Date(Date.UTC(p[0],p[1]-1,p[2]-1)).toISOString().slice(0,10)};
+// пропущен ровно один день при серии 2-6: можно спасти серию за жетоны (на 7-м дне серия и так начинается заново)
+function bonusMissed(){const b=PROG.bonus;return !keepSkip&&bonusDue()&&b.date&&dateDiffDays(b.date,today())===2&&(b.streak||1)>=2&&(b.streak||1)<7}
+function bonusKeep(){
+  const s=PROG.bonus.streak,can=PROG.tokens>=KEEP_COST;
+  openOv(`<div class="nodis"><div class="band red"><div class="eyebrow">Вы пропустили вчера</div><h2>Серия под угрозой</h2></div>
+   <div class="sbody"><div class="gift" aria-hidden="true">🔥</div>
+     <p class="note">Ваша серия подарков: ${s} ${plural(s,'день','дня','дней')}. Сохраните её, и сегодня будет день ${s+1}. Иначе серия начнётся заново.</p>
+     <div class="acts2"><button class="sbtn soft" id="oNew" type="button">Начать заново</button><button class="sbtn go" id="oKeep" type="button" style="white-space:nowrap;padding:14px 4px" ${can?'':'disabled'}>Сохранить · ${KEEP_COST} <i class="tok"></i></button></div>
+     ${can?'':`<p class="note">Не хватает жетонов: у вас ${PROG.tokens}. Жетоны дают за уровни.</p>`}
+   </div>`);
+  $('#oNew').onclick=()=>{keepSkip=true;closeOv();openBonus()};
+  $('#oKeep').onclick=()=>{PROG.tokens-=KEEP_COST;PROG.bonus.date=dayBefore(today());saveProg();mgCounters();sfx('coin');closeOv();openBonus();toast('Серия сохранена.')};
+}
 function openBonus(){
+  if(bonusMissed())return bonusKeep();
   const due=bonusDue(),day=bonusStreak();
   const cells=GIFT.map((g,i)=>{const n=i+1;const got=n<day||(!due&&n===day);return `<div class="sd${got?' got':''}${due&&n===day?' today':''}">День ${n}<span class="sv">${g[0]}</span>${g[1]?`<span class="sv" style="font-size:11px">+${g[1]}<i class="tok" style="width:8px;height:8px"></i></span>`:''}</div>`}).join('');
   const g=GIFT[day-1];
@@ -2470,10 +2505,59 @@ function openBonus(){
    </div>`);
   $('#oLater').onclick=()=>{closeOv();homeMenu()};
   const c=$('#oClaim');if(c)c.onclick=()=>{
-    PROG.coins+=g[0];PROG.tokens+=g[1];PROG.bonus={date:today(),streak:day};PROG.st.gifts=(PROG.st.gifts||0)+1;saveProg();
+    PROG.coins+=g[0];PROG.tokens+=g[1];keepSkip=false;PROG.bonus={date:today(),streak:day};PROG.st.gifts=(PROG.st.gifts||0)+1;saveProg();
     closeOv();homeMenu();confetti(innerWidth/2,innerHeight*.3,120);
     toast(`Подарок получен: +${g[0]} монет${g[1]?' и +'+g[1]+' жетона':''}.`);
   };
+}
+
+/* ---------- Путь сезона ---------- */
+const SEASON_N=30,SEASON_STEP=8;
+const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+// награда за шаг: по кругу монеты, жетоны и подсказки, на 10, 20 и 30 шаге большой приз
+function seasonRew(i){
+  if(i===30)return{c:400,t:8,h:3};if(i===20)return{c:250,t:5,h:2};if(i===10)return{c:150,t:3,h:1};
+  const k=i%5;return k===1?{c:40}:k===2?{t:1}:k===3?{c:60}:k===4?{h:1}:{t:2};
+}
+const seasonTxt=r=>[r.c?`<i class="coin"></i>${r.c}`:'',r.t?`<i class="tok"></i>${r.t}`:'',r.h?`💡${r.h>1?r.h:''}`:''].filter(Boolean).map(x=>`<span class="spi">${x}</span>`).join('');
+// путь живёт в одном месяце: в новом месяце счёт звёзд и награды начинаются заново
+function seasonS(){const m=today().slice(0,7);if(!PROG.season||PROG.season.m!==m)PROG.season={m,stars:0,claimed:{}};return PROG.season}
+function seasonReached(){return Math.min(SEASON_N,Math.floor(seasonS().stars/SEASON_STEP))}
+function seasonReady(){const s=seasonS(),r=seasonReached();let n=0;for(let i=1;i<=r;i++)if(!s.claimed[i])n++;return n}
+function seasonAdd(st){const a=seasonReached(),s=seasonS();s.stars+=st;saveProg();const b=seasonReached();return b>a?`🗺 Путь сезона: шаг ${b} открыт, награда ждёт.`:''}
+function seasonClaim(only){
+  const s=seasonS(),r=seasonReached(),sum={c:0,t:0,h:0};let n=0;
+  for(let i=1;i<=r;i++)if(!s.claimed[i]&&(!only||only===i)){s.claimed[i]=1;const w=seasonRew(i);sum.c+=w.c||0;sum.t+=w.t||0;sum.h+=w.h||0;n++}
+  if(!n)return;givePrize(sum);seasonScreen();confetti(innerWidth/2,innerHeight*.35,n>1||only%10===0?110:50);
+  toast('Награда: '+[sum.c?sum.c+' монет':'',sum.t?sum.t+' '+plural(sum.t,'жетон','жетона','жетонов'):'',sum.h?sum.h+' '+plural(sum.h,'подсказка','подсказки','подсказок'):''].filter(Boolean).join(', ')+'.');
+}
+function seasonScreen(){
+  const s=seasonS(),r=seasonReached(),rd=seasonReady(),p=today().split('-').map(Number),left=new Date(p[0],p[1],0).getDate()-p[2]+1;
+  const into=s.stars%SEASON_STEP,need=SEASON_STEP-into;
+  let rows='';for(let a=1;a<=SEASON_N;a+=5){let c='';for(let i=a;i<a+5;i++){const w=seasonRew(i),ok=i<=r,got=!!s.claimed[i];
+    c+=`<button class="spn${got?' got':ok?' open':i===r+1?' nxt':''}${i%10===0?' big':''}" data-sp="${i}" type="button" aria-label="Шаг ${i}${got?', получено':ok?', можно забрать':''}"><span class="spc">${got?'✓':i}</span><span class="spr">${seasonTxt(w)}</span></button>`}
+    rows+=`<div class="sprow${(a-1)/5%2?' rev':''}">${c}</div>`}
+  openOv(`<div class="band"><div class="eyebrow">${MONTHS[p[1]-1]}</div><h2>Путь сезона</h2></div>
+   <div class="sbody"><div class="stats2"><div class="stat"><span class="k">Звёзд за месяц</span><span class="v"><span style="color:#ffb21f">★</span> ${s.stars}</span></div><div class="stat"><span class="k">Шаг</span><span class="v">${r}<small>из ${SEASON_N}</small></span></div></div>
+     ${r<SEASON_N?`<div class="qbar" role="img" aria-label="До шага ${r+1}: ${need}"><i style="width:${Math.round(100*into/SEASON_STEP)}%"></i></div><p class="note">Каждые ${SEASON_STEP} звёзд в уровнях открывают шаг. До шага ${r+1}: ещё ${need} ★.</p>`:'<p class="note">Путь пройден до конца. Отличный месяц!</p>'}
+     <div class="sppath">${rows}</div>
+     <p class="note">До конца месяца: ${left} ${plural(left,'день','дня','дней')}. Потом путь начнётся заново, а забытые награды пропадут.</p>
+     <div class="acts2"><button class="sbtn soft" id="oHome" type="button">Главная</button>${rd?`<button class="sbtn go" id="oAll" type="button">Забрать${rd>1?' все ('+rd+')':''}</button>`:'<button class="sbtn go" id="oClose" type="button">Играть</button>'}</div></div>`);
+  $('#oHome').onclick=()=>{closeOv();homeMenu()};const cl=$('#oClose');if(cl)cl.onclick=closeOv;const al=$('#oAll');if(al)al.onclick=()=>seasonClaim();
+  $('#ovHost').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sp;if(i<=r&&!s.claimed[i])seasonClaim(i);else if(i>r)toast(`Шаг ${i} откроется при ${i*SEASON_STEP} ★ за месяц, сейчас ${s.stars}.`)});
+}
+
+/* ---------- Подарок за возвращение ---------- */
+const RET_G=[[100,1,0],[150,2,0],[200,2,1],[250,3,1],[300,4,2]];
+function retGift(after){
+  if(!RET){after();return}
+  const d=RET,g=RET_G[Math.min(d,7)-3],hs=g[2]?`<div class="stat" style="grid-column:1/-1"><span class="k">Подсказки</span><span class="v">💡 ${g[2]} ${plural(g[2],'бесплатная','бесплатные','бесплатных')}</span></div>`:'';
+  openOv(`<div class="nodis"><div class="band"><div class="eyebrow">Вас не было ${d} ${plural(d,'день','дня','дней')}</div><h2>С возвращением!</h2></div>
+   <div class="sbody"><div class="gift" aria-hidden="true">🎁</div>
+     <div class="stats2"><div class="stat gold"><span class="k">Монеты</span><span class="v"><i class="coin"></i>+${g[0]}</span></div><div class="stat blue"><span class="k">Жетоны</span><span class="v"><i class="tok"></i>+${g[1]}</span></div>${hs}</div>
+     <p class="note">Чем дольше перерыв, тем больше подарок. Максимум за 7 дней.</p>
+     <div class="acts2"><button class="sbtn go" id="oClaim" type="button">Забрать и играть</button></div></div></div>`);
+  $('#oClaim').onclick=()=>{RET=0;PROG.visit=today();givePrize({c:g[0],t:g[1],h:g[2]});closeOv();confetti(innerWidth/2,innerHeight*.3,120);after()};
 }
 
 /* ---------- Новогоднее событие ---------- */
@@ -2783,16 +2867,31 @@ function albumAdd(c){
   while(Math.floor(n/10)>(PROG.albumRew||0)){PROG.albumRew=(PROG.albumRew||0)+1;PROG.coins+=50;PROG.tokens+=2;msg=`Альбом: ${PROG.albumRew*10} тем! +50 монет и +2 жетона.`}
   saveProg();return msg||`Новая тема в альбоме: «${c.name}».`;
 }
+// страницы альбома: каждая группа делится на страницы по 12 тем
+const ALB_PG=12,ALB_REW={c:100,t:3};
+function albumPages(){const out=[];[['Слова',CATS.filter(c=>!c[3]&&!c[4])],['По порядку',CATS.filter(c=>c[4])],['Картинки',CATS.filter(c=>c[3])]].forEach(([t,list],g)=>{
+  const n=Math.max(1,Math.round(list.length/ALB_PG));for(let p=0;p<n;p++)out.push({id:g+'.'+p,t,n:p+1,of:n,list:list.slice(Math.round(p*list.length/n),Math.round((p+1)*list.length/n))})});return out}
+const albumPageDone=pg=>pg.list.every(c=>PROG.album[albumKeyDef(c)]);
+function albumReady(){return albumPages().filter(pg=>!PROG.albumPg[pg.id]&&albumPageDone(pg)).length}
+function albumClaim(id){
+  const pg=albumPages().find(x=>x.id===id);if(!pg||PROG.albumPg[id]||!albumPageDone(pg))return;
+  PROG.albumPg[id]=1;givePrize(ALB_REW);const sh=document.querySelector('#ovHost .sheet'),y=sh?sh.scrollTop:0;
+  albumScreen();const s2=document.querySelector('#ovHost .sheet');if(s2)s2.scrollTop=y;confetti(innerWidth/2,innerHeight*.35,70);toast(`Страница собрана: +${ALB_REW.c} монет и +${ALB_REW.t} жетона.`);
+}
 function albumScreen(){
-  const found=Object.keys(PROG.album).length,total=CATS.length,next=Math.min(total,(Math.floor(found/10)+1)*10);
-  const groups=[['Слова',CATS.filter(c=>!c[3]&&!c[4])],['По порядку',CATS.filter(c=>c[4])],['Картинки',CATS.filter(c=>c[3])]];
-  const html=groups.map(([t,list])=>`<h3 class="ah">${t} <span>${list.filter(c=>PROG.album[albumKeyDef(c)]).length} из ${list.length}</span></h3><div class="agrid">${list.map(c=>PROG.album[albumKeyDef(c)]?`<div class="acard"><b>${c[0]}</b><span>${c[3]?c[1].join(' '):c[1].slice(0,3).join(', ')+'…'}</span></div>`:'<div class="acard lockd"><b>?</b><span>ещё не встречалась</span></div>').join('')}</div>`).join('');
+  const found=Object.keys(PROG.album).length,total=CATS.length,next=Math.min(total,(Math.floor(found/10)+1)*10),pages=albumPages();
+  const rd=pages.filter(pg=>!PROG.albumPg[pg.id]&&albumPageDone(pg)).length,full=pages.filter(albumPageDone).length;
+  const html=pages.map(pg=>{const n=pg.list.filter(c=>PROG.album[albumKeyDef(c)]).length,ok=n===pg.list.length,got=PROG.albumPg[pg.id];
+    return `<h3 class="ah">${pg.t}, стр. ${pg.n} <span>${got?'✓ награда получена':ok?`<button class="apgb" data-pg="${pg.id}" type="button">Забрать</button>`:n+' из '+pg.list.length}</span></h3><div class="agrid">${pg.list.map(c=>PROG.album[albumKeyDef(c)]?`<div class="acard"><b>${c[0]}</b><span>${c[3]?c[1].join(' '):c[1].slice(0,3).join(', ')+'…'}</span></div>`:'<div class="acard lockd"><b>?</b><span>ещё не встречалась</span></div>').join('')}</div>`}).join('');
   openOv(`<div class="band blue"><div class="eyebrow">Коллекция</div><h2>Альбом тем: ${found} из ${total}</h2></div>
    <div class="sbody"><div class="qbar"><i style="width:${Math.round(100*found/total)}%"></i></div>
-     <p class="note">Тема попадает в альбом, когда вы её собираете. Каждые 10 новых тем — 50 монет и 2 жетона.${found<total?' До следующей награды: '+(next-found)+'.':''}</p>
+     <p class="note">Тема попадает в альбом, когда вы её собираете. Каждые 10 новых тем: 50 монет и 2 жетона.${found<total?' До следующей награды: '+(next-found)+'.':''}<br>Собрали страницу целиком: ${ALB_REW.c} монет и ${ALB_REW.t} жетона. Страниц собрано: ${full} из ${pages.length}.</p>
+     ${rd>1?`<button class="sbtn go apgall" id="oPgAll" type="button">Забрать все страницы (${rd})</button>`:''}
      ${html}
      <div class="acts2"><button class="sbtn soft" id="oHome" type="button">Главная</button><button class="sbtn go" id="oClose" type="button">Играть</button></div></div>`);
   $('#oHome').onclick=()=>{closeOv();homeMenu()};$('#oClose').onclick=closeOv;
+  $('#ovHost').querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>albumClaim(b.dataset.pg));
+  const all=$('#oPgAll');if(all)all.onclick=()=>{pages.forEach(pg=>{if(!PROG.albumPg[pg.id]&&albumPageDone(pg)){PROG.albumPg[pg.id]=1;givePrize(ALB_REW)}});albumScreen();confetti(innerWidth/2,innerHeight*.35,110);toast(`Награды за страницы: +${ALB_REW.c*rd} монет и +${ALB_REW.t*rd} жетонов.`)};
 }
 
 /* ---------- События игры ---------- */
@@ -2837,7 +2936,7 @@ function newsScreen(grant,after){
 function homeMenu(){
   if(dailyMode)loadLevel(PROG.level||1,true);
   const mm=medalMsg();
-  const resume=!!(S&&(S.L>1||S.moves>0)),hp=homeStats(),due=bonusDue(),qr=questsReady(),found=Object.keys(PROG.album).length;
+  const resume=!!(S&&(S.L>1||S.moves>0)),hp=homeStats(),due=bonusDue(),qr=questsReady(),found=Object.keys(PROG.album).length,sr=seasonReady(),ar=albumReady();
   const nc=nextChest(),cprog=(PROG.top||PROG.level||1)-1-(nc-10);
   const inst=deferredPrompt?'<button class="sbtn soft" id="hInstall" type="button">⬇ Установить приложение</button>':'';
   openOv(`<div class="home">
@@ -2851,9 +2950,9 @@ function homeMenu(){
      ${nyActive()?`<div class="hrow"><button class="sbtn ny" id="hNy" type="button">❄ Новогодняя ярмарка${nyReady()?' <span class="badge2">!</span>':''}</button></div>`:''}
      <div class="hrow"><button class="sbtn gold" id="hHouse" type="button">🏠 Мой дом ${hp.done}/${hp.total}${canBuyHome()?' <span class="badge2">!</span>':''}</button><button class="sbtn soft" id="hDaily" type="button">📅 Уровень дня${dailyDone()?' ✓':''}</button></div>
      <div class="hrow"><button class="sbtn soft" id="hQuests" type="button">📋 Задания${qr?` <span class="badge2">${qr}</span>`:''}</button><button class="sbtn soft" id="hBonus" type="button">🎁 Подарок${due?' <span class="badge2">1</span>':' ✓'}</button></div>
-     <div class="hrow"><button class="sbtn soft" id="hAlbum" type="button">📚 Альбом ${found}/${CATS.length}</button><button class="sbtn soft" id="hMini" type="button">🎮 Мини-игры${wheelFree()?' <span class="badge2">!</span>':''}</button></div>
+     <div class="hrow"><button class="sbtn soft" id="hAlbum" type="button">📚 Альбом ${found}/${CATS.length}${ar?` <span class="badge2">${ar}</span>`:''}</button><button class="sbtn soft" id="hMini" type="button">🎮 Мини-игры${wheelFree()?' <span class="badge2">!</span>':''}</button></div>
      <div class="hrow"><button class="sbtn soft" id="hLevels" type="button">Уровни</button><button class="sbtn soft" id="hHelp" type="button">Правила</button></div>
-     <div class="hrow"><button class="sbtn soft" id="hMedals" type="button">🏅 Медали ${medalsHave()}/${MEDALS.length*3}</button></div>
+     <div class="hrow"><button class="sbtn soft" id="hMedals" type="button">🏅 Медали ${medalsHave()}/${MEDALS.length*3}</button><button class="sbtn soft" id="hSeason" type="button">🗺 Путь сезона${sr?` <span class="badge2">${sr}</span>`:''}</button></div>
      ${inst}
    </div>`);
   sheetBare();
@@ -2867,6 +2966,7 @@ function homeMenu(){
   $('#hAlbum').onclick=()=>{closeOv();albumScreen()};
   $('#hMini').onclick=miniScreen;
   $('#hMedals').onclick=()=>{closeOv();medalsScreen()};
+  $('#hSeason').onclick=()=>{closeOv();seasonScreen()};
   $('#hLevels').onclick=()=>{closeOv();levels()};
   $('#hHelp').onclick=()=>{closeOv();help()};
   if(mm){sfx('coin');toast('🏅 '+mm)}
@@ -3048,7 +3148,7 @@ $('#bLevels').onclick=homeMenu;
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{layout();render()},80)});
 NC=(Math.min(innerWidth,screen.width||innerWidth)>=700&&innerHeight>=560)?5:4;
 document.documentElement.classList.toggle('wide',NC===5);
-layout();loadLevel(PROG.level||1,true);homeMenu();nyFx();{const go=()=>nyIntro(()=>{if(bonusDue())openBonus();else homeMenu()});if(NEWS12)news12(go);else if(NEWS_GRANT>=0)newsScreen(NEWS_GRANT,go);else if(nyActive()&&nyS().intro!==nySeason())go();else if(bonusDue())openBonus()}
+layout();loadLevel(PROG.level||1,true);homeMenu();nyFx();{const go=()=>retGift(()=>nyIntro(()=>{if(bonusDue())openBonus();else homeMenu()}));if(NEWS12)news12(go);else if(NEWS_GRANT>=0)newsScreen(NEWS_GRANT,go);else if(RET||(nyActive()&&nyS().intro!==nySeason())||bonusDue())go()}
 </script>
 
 <script>
