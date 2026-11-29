@@ -413,6 +413,18 @@ body{background:var(--desk);color:var(--ui);font-family:var(--f-word);overflow:h
 .acard b{font-size:13.5px;color:#2f3640}.acard span{font-size:12px;color:#6a7480;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acard.lockd{background:#efe9da;box-shadow:none}.acard.lockd b{color:#a39a86}
 .stat.blue .v{color:#2f6fe0}.stat.blue .tok{width:18px;height:18px}
+.sbtn.ny{background:linear-gradient(180deg,#f0594c,#c9262c);box-shadow:0 4px 0 #8f1a1f}
+.nywin b{color:#2f6fe0;font-size:16px}
+.nyrow{flex-direction:row;align-items:center;gap:10px}
+.nyic{flex:0 0 auto;width:52px;height:52px;border-radius:12px;background:#fff;box-shadow:0 0 0 2px #f1e6cf;display:flex}.nyic svg{width:100%;height:100%}
+.nyinf{flex:1;min-width:0}
+.nybar{position:relative;height:10px;border-radius:5px;background:#e7e1d1;margin:12px 3px 6px}.nybar i{display:block;height:100%;border-radius:5px;background:#ef4e3a}
+.nybar b{position:absolute;top:-3px;width:16px;height:16px;margin-left:-8px;box-sizing:border-box;border-radius:50%;background:#fffaf0;border:3px solid #cfc6b0}.nybar b.on{background:#ef4e3a;border-color:#fff;box-shadow:0 0 0 2px #ef4e3a}
+#nySnow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#nySnow i{position:absolute;top:-8px;border-radius:50%;background:#fff;opacity:.5;animation:nyfall linear infinite}
+@keyframes nyfall{to{transform:translate(var(--dx),108vh)}}
+.ny-on .app{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){#nySnow{display:none}}
 </style>
 
 <div class="app" id="app" lang="ru">
@@ -890,6 +902,8 @@ function genRaw(L,a,soft){soft=soft||0;
    bon.forEach((b,k)=>{const bid=id++;cards[bid]={id:bid,t:'b',c:-1,b,text:''};
      deck.splice(Math.floor(r2()*(deck.length+1)),0,bid)});
    const ws=Object.values(cards).filter(c=>c.t==='w');shuffle(ws,r2);const ng=L<3?0:treas?2:(L%3===0?1:0);ws.slice(0,ng).forEach(c=>c.gold=true);
+   if(NYON){const r3=rng32(L*65537+a*17+11),n=L%10===0?5:1+Math.floor(r3()*3);
+     for(let k=0;k<n;k++){const bid=id++;cards[bid]={id:bid,t:'b',c:-1,b:'snow',text:''};deck.splice(Math.floor(r3()*(deck.length+1)),0,bid)}}
    var TREAS=treas}
   let nIce=P.nIce,nChain=P.nChain;
   if(soft===1){nIce=Math.ceil(nIce/2);nChain=Math.floor(nChain/2)}else if(soft>=2){nIce=0;nChain=0}
@@ -916,6 +930,7 @@ function genRaw(L,a,soft){soft=soft||0;
   return {L,cats,cards,cols,locks,stock:deck,waste:[],slots:new Array(P.slots+(soft>=3&&P.type==='tight'?1:0)).fill(null),soft,done:[],moves:0,hist:[],stockStart:deck.length,total:id,got:{},bq:[],freeHints:0,treasure:TREAS};
 }
 let S=null;
+let NYON=false; // новогоднее событие: в уровень добавляются снежинки
 function solvable(L,a,soft){
   const r=rng32(L*31+a*7+5);let best=0;
   for(let t=0;t<10;t++){
@@ -1103,16 +1118,18 @@ const app=$('#app'),slotsEl=$('#slots'),tabEl=$('#tableau'),stockEl=$('#stock'),
 let busy=false,ovOpen=false,fresh=new Set(),flipId=null,toastTimer=null,dailyMode=false;
 let PROG={level:1,best:{},coins:150,tokens:0,home:{},daily:{},bonus:{}};
 try{const p=JSON.parse(localStorage.getItem('kartoteka:prog')||'null');if(p&&p.level)PROG=Object.assign(PROG,p)}catch(e){}
-PROG.tokens=PROG.tokens||0;PROG.home=PROG.home||{};PROG.home.done=PROG.home.done||{};PROG.home.choice=PROG.home.choice||{};PROG.home.rewarded=PROG.home.rewarded||{};PROG.daily=PROG.daily||{};PROG.bonus=PROG.bonus||{};PROG.album=PROG.album||{};PROG.chest=PROG.chest||{};PROG.streak=PROG.streak||0;
+PROG.tokens=PROG.tokens||0;PROG.home=PROG.home||{};PROG.home.done=PROG.home.done||{};PROG.home.choice=PROG.home.choice||{};PROG.home.rewarded=PROG.home.rewarded||{};PROG.daily=PROG.daily||{};PROG.bonus=PROG.bonus||{};PROG.album=PROG.album||{};PROG.chest=PROG.chest||{};PROG.streak=PROG.streak||0;PROG.ny=PROG.ny||{snow:0,claimed:{},deco:{},season:0,intro:0};PROG.ny.claimed=PROG.ny.claimed||{};PROG.ny.deco=PROG.ny.deco||{};
 {const mb=Object.keys(PROG.best).reduce((m,k)=>Math.max(m,+k),0);PROG.top=Math.max(PROG.top||1,PROG.level||1,mb+1)}
 let NEWS_GRANT=-1;if(PROG.news!=='v9'){const had=Object.keys(PROG.best).length>0||(PROG.level||1)>1;NEWS_GRANT=had?(PROG.migr?0:Math.min(15,Object.keys(PROG.best).length)):-1;PROG.tokens+=Math.max(0,NEWS_GRANT);PROG.migr=1;PROG.news='v9';try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
 let NEWS12=false;if(PROG.news!=='v12'){const had=Object.keys(PROG.best).length>0||(PROG.level||1)>1;if(had&&!PROG.gift12){PROG.coins+=300;PROG.gift12=1;NEWS12=true}PROG.news='v12';try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
 function saveProg(){try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
-function saveGame(){try{localStorage.setItem('kartoteka:game14',JSON.stringify({L:S.L,nc:NC,s:snap(),h:S.hist.slice(-60),g:S.got,fh:S.freeHints}))}catch(e){}}
+function saveGame(){try{localStorage.setItem('kartoteka:game14',JSON.stringify({L:S.L,nc:NC,ny:NYON?1:0,s:snap(),h:S.hist.slice(-60),g:S.got,fh:S.freeHints}))}catch(e){}}
 function loadLevel(L,resume,daily){
+  let sv=null;if(resume){try{sv=JSON.parse(localStorage.getItem('kartoteka:game14')||'null')}catch(e){}}
+  NYON=sv&&sv.L===L?!!sv.ny:!daily&&nyActive();
   S=genLevel(L);S.tipIce2=S.cols.some(c=>c.some(o=>o.ice===2));undoUsed=false;pendingNote='';let resumed=false;
   if(daily){dailyMode=true}else{dailyMode=false;PROG.level=L;saveProg()}
-  if(resume){try{const g=JSON.parse(localStorage.getItem('kartoteka:game14')||'null');if(g&&g.L===L&&(g.nc||4)===NC){Object.assign(S,JSON.parse(g.s));S.hist=g.h||[];S.got=g.g||{};S.freeHints=g.fh||0;resumed=true}}catch(e){}}
+  if(resume){try{const g=sv;if(g&&g.L===L&&(g.nc||4)===NC){Object.assign(S,JSON.parse(g.s));S.hist=g.h||[];S.got=g.g||{};S.freeHints=g.fh||0;resumed=true}}catch(e){}}
   fresh=new Set();flipId=null;hideToast();layout();render();if(!daily)saveGame();
   if(!resumed&&L>20&&!daily)showNote(levelPlan(L).note.replace('{slots}',S.slots.length));
   else if(!resumed&&S.treasure)showNote('💰 Сокровищница! В этом уровне спрятано много монеток.');
@@ -1167,7 +1184,8 @@ function obst(o,html){
 }
 const BONUS_MSG={coin:'🪙 Монетка! +5 монет',gold:'✨ Золотое слово! +5 монет',time:'⏳ Песочные часы! +3 хода',bulb:'💡 Лампочка! Следующая подсказка бесплатно'};
 function takeBonuses(){if(!S.bq||!S.bq.length)return;const msgs=[];let add=0;
-  S.bq.forEach(b=>{if(b==='coin')add+=5;if(b==='gold')add+=5;msgs.push(BONUS_MSG[b])});S.bq=[];
+  let sn=0;S.bq.forEach(b=>{if(b==='snow'){sn++;return}if(b==='coin')add+=5;if(b==='gold')add+=5;msgs.push(BONUS_MSG[b])});S.bq=[];
+  if(sn){nyS().snow+=sn;saveProg();msgs.push('❄ '+(sn>1?'+'+sn+' снежинки':'Снежинка')+' для ярмарки')}
   if(add){PROG.coins+=add;saveProg();const el=$('#coins');if(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}
   try{sfx('coin')}catch(e){}setTimeout(()=>toast(msgs.join(' · ')),60);
 }
@@ -1399,6 +1417,8 @@ function win(){
   const tok=1+(st>=3?1:0);PROG.tokens+=tok;
   const extra=[];
   if(S.L%10===0&&!PROG.chest[S.L]){PROG.chest[S.L]=1;PROG.coins+=150;PROG.tokens+=3;extra.push(`🧰 <b>Сундук за ${S.L} уровней:</b> +150 монет и +3 жетона!`)}
+  {const sn=Object.keys(S.got).filter(k=>S.cards[k]&&S.cards[k].b==='snow').length;
+   if(sn)extra.push(`<span class="nywin"><b>+${sn} ❄</b> для новогодней ярмарки, всего ${nyS().snow}</span>`)}
   const q=[].concat(questEv('win'),st>=3?questEv('star3'):[],S.helped?[]:questEv('nohelp'));
   q.forEach(t=>extra.push(`📋 Задание выполнено: «${t}» — заберите награду в «Заданиях».`));
   PROG.top=Math.max(PROG.top||1,S.L+1);
@@ -1481,7 +1501,7 @@ let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;});
 function totalStars(){return Object.values(PROG.best).reduce((a,b)=>a+(b||0),0)}
 /* ---------- Дата ---------- */
-function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){try{const f=localStorage.getItem('kartoteka:fakeDate');if(/^\d{4}-\d\d-\d\d$/.test(f))return f}catch(e){}const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dateDiffDays(a,b){const p=a.split('-').map(Number),q=b.split('-').map(Number);return Math.round((Date.UTC(q[0],q[1]-1,q[2])-Date.UTC(p[0],p[1]-1,p[2]))/86400000)}
 function sheetBare(){const host=$('#ovHost');const ov=host.querySelector('.ov');if(ov)ov.style.background='var(--desk)';const sh=host.querySelector('.sheet');if(sh){sh.style.background='transparent';sh.style.boxShadow='none';sh.style.animation='none';sh.style.width='min(560px,100%)'}}
 
@@ -2168,7 +2188,7 @@ const NOSHADOW={boat:1,ducks:1,reeds:1,fencerow:1,sunflowers:1,kite:1,bridge:1};
 function mapIn(x,y){const X=x*2;if(y<=150){const Y=20+y*250/150;return [X,Y,y>=148?.92:1]}const Y=270+(y-150)*2.6;return [X,Y,.9+(Y-270)/130*.45]}
 function mapOut(x,y){const X=x*2;if(y<=120){return [X,40+y*1.6,.62]}const Y=232+(y-120)*2.1;return [X,Y,.66+(Y-232)/168*.62]}
 const OV={liv2:[[330,388,1]],liv3:[[330,300,1]],liv4:[[158,292,.95]],liv6:[[330,150,.85]],liv7:[[222,104,.9]],liv8:[[330,356,1]],liv9:[[548,302,.82]],liv10:[[556,126,.8]],liv11:[[64,398,1]],liv12:[[570,394,.9]],bed12:[[566,396,1]],guest9:[[596,398,.85]],off6:[[160,123,1]],off7:[[60,105,.9]],off9:[[556,396,.95]],din12:[[397,72,.75]],din10:[[64,398,1]],bath12:[[574,396,.93]],gar12:[[335,398,.9]],mus5:[[566,396,1]],mus12:[[64,398,.95]],att10:[[548,276,.9]],play7:[[360,396,.9]],play8:[[560,396,.8]],gaz12:[[130,398,.9]]}; // переопределения позиций: id → [[x,y,k],...]
-function realRoom(room,stOf,prev,fresh){
+function realRoom(room,stOf,prev,fresh,decor){
   const cfg=RCFG[room.id]||{kind:room.bg==='out'?'out':room.bg==='glass'?'glass':room.bg==='attic'?'attic':room.bg==='cellar'?'cellar':room.bg==='veranda'?'veranda':'in'};
   if(!cfg.win&&room.win){const[x,y,w,h]=room.win;cfg.win=[x*2,20+y*250/150,w*2,h*250/150]}
   if(!cfg.door&&room.door)cfg.door=[room.door[0]*2,room.door[1]*2];
@@ -2194,6 +2214,7 @@ function realRoom(room,stOf,prev,fresh){
         L.push({o:.5,y:Y,g:`<ellipse cx="${X.toFixed(1)}" cy="${(Y+1).toFixed(1)}" rx="${(rx*1.12).toFixed(1)}" ry="${(rx*.2).toFixed(1)}" fill="#1a1208" opacity=".1"/><ellipse cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" rx="${(rx*.78).toFixed(1)}" ry="${(rx*.13).toFixed(1)}" fill="#1a1208" opacity=".2"/>`})}
       L.push({o:FLATI[name]?0:HANG[name]?2:1,y:Y,g:`<g transform="${tr}"><g${prev===t.id?' class="hprev"':fr?' class="hnew"':''}>${body}</g></g>`});
       if(fr)L.push({o:3,y:Y,g:`<g transform="translate(${X.toFixed(1)} ${(Y-34*K).toFixed(1)})" class="hspark">${[[-26,-6,1],[22,-20,.8],[8,10,.6],[-10,-30,.7]].map((q,i)=>`<g transform="translate(${q[0]} ${q[1]}) scale(${q[2]})"><path class="hs hs${i}" d="M0-7C1-2 2-1 7 0 2 1 1 2 0 7-1 2-2 1-7 0-2-1-1-2 0-7Z" fill="#fff6c2" stroke="#ffc21a" stroke-width="1"/></g>`).join('')}</g>`})})});
+  if(decor)nyDecor(room.id).forEach(d=>L.push(d));
   L.sort((a,b)=>a.o-b.o||a.y-b.y);
   return `<svg viewBox="0 0 640 400" role="img" aria-label="${room.name}"${fresh&&room.tasks.some(t=>t.id===fresh&&!t.items)?' class="hflash"':''}>${s}${L.map(i=>i.g).join('')}${vignette()}</svg>`;
 }
@@ -2214,7 +2235,7 @@ let HPREV=null,HNEW=null;
 function shown(t){return !!(t&&(PROG.home.done[t.id]||HPREV===t.id))}
 function pickV(t){const v=PROG.home.choice[t.id]||0;return v>3?0:v}
 function stOf(t){return shown(t)?STY[pickV(t)][0]:null}
-function roomSVG(room,before){const s=before?realRoom(room,()=>null):realRoom(room,stOf,HPREV&&!PROG.home.done[HPREV]?HPREV:null,HNEW);return s.replace('<svg viewBox="0 0 640 400"','<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice"')}
+function roomSVG(room,before){const s=before?realRoom(room,()=>null):realRoom(room,stOf,HPREV&&!PROG.home.done[HPREV]?HPREV:null,HNEW,true);return s.replace('<svg viewBox="0 0 640 400"','<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice"')}
 function ensureDefs(){let d=document.getElementById('rdefs');if(!d){d=document.createElementNS('http://www.w3.org/2000/svg','svg');d.id='rdefs';d.setAttribute('width','0');d.setAttribute('height','0');d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';document.body.appendChild(d)}const h=realDefs();if(d._len!==h.length){d.innerHTML=h;d._len=h.length}}
 const _bb={};let _mz=null;
 function bboxOf(key,inner){
@@ -2378,6 +2399,119 @@ function openBonus(){
   };
 }
 
+/* ---------- Новогоднее событие ---------- */
+const NY_REW=[
+ {id:'tree',at:10,name:'Ёлка',room:'liv',coins:30},
+ {id:'garland',at:25,name:'Гирлянда',room:'liv',tokens:1},
+ {id:'wreath',at:45,name:'Венок на дверь',room:'hall',coins:50},
+ {id:'socks',at:70,name:'Носки на стене',room:'liv',tokens:2},
+ {id:'snowman',at:100,name:'Снеговик на участке',room:'gar',coins:80},
+ {id:'gifts',at:140,name:'Подарки под ёлкой',room:'liv',tokens:2},
+ {id:'tinsel',at:190,name:'Мишура',room:'kit',coins:100},
+ {id:'star',at:250,name:'Звезда на ёлку',room:'liv',coins:150,tokens:3}];
+function nyDate(){const p=today().split('-').map(Number);return{y:p[0],m:p[1],d:p[2]}}
+function nyActive(){const{m,d}=nyDate();return m===12||(m===1&&d<=10)}
+function nySeason(){const{y,m}=nyDate();return m===12?y:y-1}
+function nyDaysLeft(){const{y,m}=nyDate();return dateDiffDays(today(),(m===12?y+1:y)+'-01-10')+1}
+// в новом сезоне снежинки и награды ярмарки начинаются заново, украшения в доме остаются
+function nyS(){const n=PROG.ny;if(nyActive()&&n.season!==nySeason()){n.season=nySeason();n.snow=0;n.claimed={};saveProg()}return n}
+function nyNext(){const n=nyS();return NY_REW.findIndex(r=>!n.claimed[r.id])}
+function nyReady(){const i=nyNext();return i>=0&&nyS().snow>=NY_REW[i].at?1:0}
+const nyStar=(a,b)=>{let d='';for(let i=0;i<10;i++){const t=-Math.PI/2+i*Math.PI/5,r=i%2?b:a;d+=(i?'L':'M')+(Math.cos(t)*r).toFixed(1)+' '+(Math.sin(t)*r).toFixed(1)}return d+'Z'};
+const nyBox=(x,y,w,h,c,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="4" fill="#fff" opacity=".22"/><rect x="${x+w/2-3}" y="${y}" width="6" height="${h}" fill="${r}"/><path d="M${x+w/2} ${y}q-10-11-13-2q3 7 13 2q10 5 13-2q-3-9-13 2z" fill="${r}"/>`;
+const nyBow=`<path d="M0 0q-10-9-13-1q3 7 13 1q10 6 13-1q-3-8-13 1z" fill="#d8343a"/><circle r="2.6" fill="#a82028"/>`;
+// предметы нарисованы от своей точки (0,0), как остальные предметы дома
+const NYI={
+ tree:()=>shadow(56,8)+`<rect x="-6" y="-16" width="12" height="16" fill="${G('#8a5a32','#4a2a14','h')}"/>`
+  +['M-56 -14L0 -84L56 -14Q0 -2 -56 -14Z','M-46 -58L0 -124L46 -58Q0 -46 -46 -58Z','M-34 -102L0 -156L34 -102Q0 -92 -34 -102Z'].map(d=>`<path d="${d}" fill="${G('#3aa85c','#145a2c','d')}"/>`).join('')
+  +['M-4 -84L-44 -22','M-4 -124L-34 -66','M-2 -154L-22 -110'].map(d=>`<path d="${d}" stroke="#7ee09a" stroke-width="2" opacity=".35" fill="none" stroke-linecap="round"/>`).join('')
+  +[[-22,-30,'#e83a3a'],[18,-24,'#ffcf3a'],[-4,-52,'#3a8ae8'],[22,-50,'#e83a3a'],[-18,-72,'#ffcf3a'],[10,-86,'#e8508a'],[-6,-110,'#3a8ae8'],[14,-120,'#e83a3a'],[-12,-132,'#ffcf3a']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/><circle cx="${x-1.6}" cy="${y-1.8}" r="1.6" fill="#fff" opacity=".75"/>`).join(''),
+ star:()=>`<g transform="translate(0 -160)"><circle r="22" fill="#fff2a0" opacity=".32"/><path d="${nyStar(15,6.5)}" fill="${G('#fff2a0','#ffb21f','d')}" stroke="#d98a00" stroke-width="1.2" stroke-linejoin="round"/></g>`,
+ gifts:()=>nyBox(-54,-24,30,24,'#d8343a','#ffd23f')+nyBox(26,-30,28,30,'#2f8f5a','#f4f4f4')+nyBox(-14,-16,24,16,'#3a78d8','#ffd23f'),
+ garland:()=>{let s='';const H=[0,110,220,330],C=['#ffd54a','#ff5a5a','#5ab0ff','#7be07b'];
+  for(let i=0;i<3;i++){const x0=H[i],x1=H[i+1],mx=(x0+x1)/2,sag=22+(i%2)*4,d=`M${x0} 0Q${mx} ${sag*2} ${x1} 0`;
+   s+=`<path d="${d}" fill="none" stroke="#1f6a3a" stroke-width="9" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3aa85c" stroke-width="6" stroke-linecap="round" stroke-dasharray="3 2"/>`;
+   for(let k=1;k<=5;k++){const t=k/6,x=(1-t)*(1-t)*x0+2*(1-t)*t*mx+t*t*x1,y=4*(1-t)*t*sag+7,c=C[(i+k)%4];
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${c}" opacity=".3"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${c}"/>`}}
+  return s+H.map(x=>`<g transform="translate(${x} 0)">${nyBow}</g>`).join('')},
+ wreath:()=>{let s='<circle r="24" fill="none" stroke="#1f6a3a" stroke-width="8"/>';
+  for(let i=0;i<22;i++){const a=i/22*Math.PI*2,x=(Math.cos(a)*24).toFixed(1),y=(Math.sin(a)*24).toFixed(1);
+   s+=`<ellipse cx="${x}" cy="${y}" rx="9" ry="4.5" transform="rotate(${Math.round(a*57.3+90+(i%2?25:-25))} ${x} ${y})" fill="${i%3?'#2f8f4e':'#46a860'}"/>`}
+  for(let i=0;i<7;i++){const a=i*.9+.4;s+=`<circle cx="${(Math.cos(a)*24).toFixed(1)}" cy="${(Math.sin(a)*24).toFixed(1)}" r="2.6" fill="#d8343a"/>`}
+  return s+`<g transform="translate(0 24)">${nyBow}<path d="M-3 3L-9 16M3 3L9 16" stroke="#d8343a" stroke-width="3.4" stroke-linecap="round"/></g>`},
+ socks:()=>[['#d8343a','#f4f4f4'],['#2f8f5a','#ffd23f'],['#3a78d8','#f4f4f4']].map(([c,c2],i)=>`<g transform="translate(${i*36} 0)"><circle r="2.6" fill="#d9b25a"/><path d="M-9 4H9V32Q9 38 19 41Q27 44 24 52Q21 58 12 58H-2Q-10 58-9 48Z" fill="${c}"/><path d="M14 58Q21 58 24 52Q27 44 19 41L14 46Z" fill="${c2}"/><rect x="-11" y="2" width="22" height="9" rx="4" fill="#fff"/><path d="M-6 16H5M-6 24H5" stroke="${c2}" stroke-width="3" opacity=".8"/></g>`).join(''),
+ snowman:()=>shadow(30,6)+`<ellipse cx="0" cy="-2" rx="32" ry="6" fill="#fff" opacity=".85"/>`
+  +[[-20,22],[-52,16],[-78,12]].map(([y,r])=>`<circle cy="${y}" r="${r}" fill="${RG('#ffffff','#c9d8ea',.3)}"/>`).join('')
+  +`<path d="M-14 -60L-36 -72M14 -60L36 -70" stroke="#6a4a2a" stroke-width="3" stroke-linecap="round"/>`
+  +`<path d="M-14 -66q14 8 28 0v6q-14 8-28 0z" fill="#d8343a"/><path d="M8 -62l6 16 7-3-3-14z" fill="#b82a30"/>`
+  +`<circle cx="-4.5" cy="-81" r="1.8" fill="#222"/><circle cx="4.5" cy="-81" r="1.8" fill="#222"/><path d="M0 -77l11 3-11 3z" fill="#f08a1f"/>`
+  +[-50,-40,-26,-16].map(y=>`<circle cy="${y}" r="2" fill="#2a2a2a"/>`).join('')
+  +`<rect x="-14" y="-98" width="28" height="4" rx="1" fill="#222"/><rect x="-9" y="-112" width="18" height="15" fill="#2a2a2e"/><rect x="-9" y="-103" width="18" height="3" fill="#d8343a"/>`,
+ tinsel:()=>{let s='';[[0,130],[130,260]].forEach(([x0,x1])=>{const d=`M${x0} 0Q${(x0+x1)/2} 38 ${x1} 0`;
+   s+=`<path d="${d}" fill="none" stroke="#f1f1f8" stroke-width="10" stroke-dasharray="1.8 2.2"/><path d="${d}" fill="none" stroke="#ffc83a" stroke-width="7" stroke-dasharray="1.4 2.8" stroke-dashoffset="1.6"/>`});
+  return s+[0,130,260].map((x,i)=>`<circle cx="${x}" cy="3" r="5" fill="${i===1?'#ffc83a':'#d8343a'}"/><circle cx="${x-1.6}" cy="1.4" r="1.5" fill="#fff" opacity=".75"/>`).join('')}
+};
+function nyDecor(rid){
+  const d=PROG.ny.deco,out=[],add=(o,y,tr,g)=>out.push({o,y,g:`<g transform="${tr}">${g}</g>`});
+  if(rid==='liv'){
+    if(d.tree)add(1,352,'translate(468 352) scale(1.05)',NYI.tree()+(d.star?NYI.star():'')+(d.gifts?NYI.gifts():''));
+    if(d.garland)add(2,40,'translate(240 40)',NYI.garland());
+    if(d.socks)add(1,96,'translate(398 96)',NYI.socks());
+  }
+  if(rid==='hall'&&d.wreath)add(2,126,'translate(322 126)',NYI.wreath());
+  if(rid==='kit'&&d.tinsel)add(2,58,'translate(56 58)',NYI.tinsel());
+  if(rid==='gar'&&d.snowman)add(1,318,'translate(292 318) scale(.74)',NYI.snowman());
+  return out;
+}
+function nyIcon(id){
+  const inner=`<g>${NYI[id]()}</g>`,b=bboxOf('ny:'+id,inner),side=Math.max(b.width,b.height)*1.08+4,cx=b.x+b.width/2,cy=b.y+b.height/2;
+  return `<svg viewBox="${(cx-side/2).toFixed(1)} ${(cy-side/2).toFixed(1)} ${side.toFixed(1)} ${side.toFixed(1)}" style="overflow:hidden" aria-hidden="true">${inner}</svg>`;
+}
+function nyFx(){
+  if(!nyActive()||document.getElementById('nySnow'))return;
+  const el=document.createElement('div');el.id='nySnow';el.setAttribute('aria-hidden','true');let h='';
+  for(let i=0;i<16;i++){const sz=2+(i*7%4),dur=11+(i*5%9);h+=`<i style="left:${(i*53+11)%100}%;width:${sz}px;height:${sz}px;animation-duration:${dur}s;animation-delay:-${(i*3.1%dur).toFixed(1)}s;--dx:${(i%2?1:-1)*(10+i%4*8)}px"></i>`}
+  el.innerHTML=h;document.body.prepend(el);document.documentElement.classList.add('ny-on');
+}
+function nyClaim(id){
+  const n=nyS(),i=nyNext(),r=NY_REW[i];if(!r||r.id!==id||n.snow<r.at)return;
+  n.claimed[id]=1;n.deco[id]=1;PROG.coins+=r.coins||0;PROG.tokens+=r.tokens||0;saveProg();sfx('coin');
+  const rw=[r.coins?r.coins+' монет':'',r.tokens?r.tokens+' '+plural(r.tokens,'жетон','жетона','жетонов'):''].filter(Boolean).join(' и ');
+  nyScreen();confetti(innerWidth/2,innerHeight*.3,90);
+  toast(`${r.name}: уже в доме (${HOME.find(x=>x.id===r.room).name}). Награда: ${rw}.`);
+}
+function nyScreen(){
+  const n=nyS(),snow=n.snow,days=nyDaysLeft(),nx=nyNext();
+  const rows=NY_REW.map((r,i)=>{const got=!!n.claimed[r.id],reach=snow>=r.at,can=reach&&i===nx;
+    const extra=[r.coins?`${r.coins} <i class="coin"></i>`:'',r.tokens?`${r.tokens} <i class="tok"></i>`:''].filter(Boolean).join(' + ');
+    return `<div class="task nyrow${got?' done':''}"><span class="nyic">${nyIcon(r.id)}</span><div class="nyinf"><div class="tn">${r.name}</div><div class="qmeta">${r.at} ❄ · ${HOME.find(x=>x.id===r.room).name} · ${extra}</div></div>${got?'<span class="check" aria-label="Получено">✓</span>':`<button class="tdo" data-ny="${r.id}" type="button" ${can?'':'disabled'}>${reach?'Забрать':'Ещё '+(r.at-snow)+' ❄'}</button>`}</div>`}).join('');
+  const at=NY_REW.map(r=>r.at),k=at.findIndex(a=>snow<a),lo=k>0?at[k-1]:0,frac=k<0?1:(k+(snow-lo)/(at[k]-lo))/at.length;
+  const nextTxt=nx<0?'Все награды собраны':snow>=NY_REW[nx].at?'Награда готова, можно забрать':`До следующей награды: ${NY_REW[nx].at-snow} ❄`;
+  openOv(`<div class="band red"><div class="eyebrow">До 10 января</div><h2>Новогодняя ярмарка</h2></div>
+   <div class="sbody"><div class="stats2"><div class="stat"><span class="k">Снежинки</span><span class="v">❄ ${snow}</span></div><div class="stat"><span class="k">Осталось</span><span class="v">${days}<small>${plural(days,'день','дня','дней')}</small></span></div></div>
+     <div class="nybar" role="img" aria-label="${nextTxt}"><i style="width:${Math.round(100*frac)}%"></i>${NY_REW.map((r,i)=>`<b class="${snow>=r.at?'on':''}" style="left:${(100*(i+1)/at.length).toFixed(1)}%"></b>`).join('')}</div>
+     <p class="note">${nextTxt}. Снежинки лежат в колоде: 1-3 в обычном уровне, 5 в каждом десятом.</p>
+     <div class="tasks">${rows}</div>
+     <p class="note">Украшения появятся в доме и останутся после ярмарки.</p>
+     <div class="acts2"><button class="sbtn soft" id="oHome" type="button">Главная</button><button class="sbtn go" id="oClose" type="button">Играть</button></div></div>`);
+  ensureDefs();
+  $('#oHome').onclick=()=>{closeOv();homeMenu()};$('#oClose').onclick=closeOv;
+  $('#ovHost').querySelectorAll('[data-ny]').forEach(b=>b.onclick=()=>nyClaim(b.dataset.ny));
+}
+function nyIntro(after){
+  if(!nyActive()||nyS().intro===nySeason()){after();return}
+  nyS().intro=nySeason();saveProg();const days=nyDaysLeft();
+  openOv(`<div class="band red"><div class="eyebrow">Осталось ${days} ${plural(days,'день','дня','дней')}</div><h2>Новогодняя ярмарка</h2></div>
+   <div class="sbody"><ul>
+     <li>В уровнях появились <b>❄ снежинки</b>: 1-3 в обычном уровне, 5 в каждом десятом. Они лежат в колоде, как монетки.</li>
+     <li>На ярмарке за снежинки дают <b>украшения для дома</b>: ёлку, гирлянду, венок, снеговика и другое. Ещё монеты и жетоны.</li>
+     <li>Когда ярмарка закончится, украшения останутся.</li>
+   </ul>
+   <div class="acts2"><button class="sbtn soft" id="oLater" type="button">Играть</button><button class="sbtn go" id="oFair" type="button">На ярмарку</button></div></div>`);
+  $('#oLater').onclick=()=>{closeOv();after()};
+  $('#oFair').onclick=()=>{closeOv();nyScreen()};
+}
+
 /* ---------- Звуки ---------- */
 let AC=null;
 const SFX={place:[[520,.05]],flip:[[740,.035]],cat:[[660,.08],[880,.09],[1320,.16]],win:[[523,.11],[659,.11],[784,.11],[1047,.32]],err:[[170,.12]],unlock:[[440,.08],[740,.14]],coin:[[988,.06],[1319,.14]],lose:[[392,.16],[330,.16],[262,.32]]};
@@ -2505,6 +2639,7 @@ function homeMenu(){
      <div class="hstats"><span class="hchip">Уровень <b>${PROG.level||1}</b></span><span class="hchip"><span class="star">★</span> <b>${totalStars()}</b></span><span class="hchip" title="Монеты"><i class="coin"></i> <b>${PROG.coins}</b></span><span class="hchip" title="Жетоны"><i class="tok"></i> <b>${PROG.tokens}</b></span>${(PROG.streak||0)>=2?`<span class="hchip" title="Серия побед">🔥 <b>${PROG.streak}</b></span>`:''}</div>
      <button class="sbtn go hplay" id="hPlay" type="button">${resume?'Продолжить':'Играть'} · уровень ${PROG.level||1}</button>
      <div class="chest" title="Сундук каждые 10 уровней"><span>🧰 Сундук на ${nc} уровне</span><div class="cbar"><i style="width:${Math.max(4,Math.round(100*Math.max(0,cprog)/10))}%"></i></div></div>
+     ${nyActive()?`<div class="hrow"><button class="sbtn ny" id="hNy" type="button">❄ Новогодняя ярмарка${nyReady()?' <span class="badge2">!</span>':''}</button></div>`:''}
      <div class="hrow"><button class="sbtn gold" id="hHouse" type="button">🏠 Мой дом ${hp.done}/${hp.total}${canBuyHome()?' <span class="badge2">!</span>':''}</button><button class="sbtn soft" id="hDaily" type="button">📅 Уровень дня${dailyDone()?' ✓':''}</button></div>
      <div class="hrow"><button class="sbtn soft" id="hQuests" type="button">📋 Задания${qr?` <span class="badge2">${qr}</span>`:''}</button><button class="sbtn soft" id="hBonus" type="button">🎁 Подарок${due?' <span class="badge2">1</span>':' ✓'}</button></div>
      <div class="hrow"><button class="sbtn soft" id="hAlbum" type="button">📚 Альбом ${found}/${CATS.length}</button><button class="sbtn soft" id="hLevels" type="button">Уровни</button><button class="sbtn soft" id="hHelp" type="button">Правила</button></div>
@@ -2514,6 +2649,7 @@ function homeMenu(){
   $('#hPlay').onclick=()=>{sfx('place');closeOv()};
   $('#hSnd').onclick=()=>{PROG.sound=PROG.sound===false;saveProg();sfx('coin');homeMenu()};
   $('#hHouse').onclick=()=>{closeOv();houseScreen()};
+  const hn=$('#hNy');if(hn)hn.onclick=()=>{closeOv();nyScreen()};
   $('#hDaily').onclick=startDaily;
   $('#hQuests').onclick=()=>{closeOv();questsScreen()};
   $('#hBonus').onclick=()=>{closeOv();openBonus()};
@@ -2527,7 +2663,7 @@ $('#bLevels').onclick=homeMenu;
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{layout();render()},80)});
 NC=(Math.min(innerWidth,screen.width||innerWidth)>=700&&innerHeight>=560)?5:4;
 document.documentElement.classList.toggle('wide',NC===5);
-layout();loadLevel(PROG.level||1,true);homeMenu();{const go=()=>{if(bonusDue())openBonus();else homeMenu()};if(NEWS12)news12(go);else if(NEWS_GRANT>=0)newsScreen(NEWS_GRANT,go);else if(bonusDue())openBonus()}
+layout();loadLevel(PROG.level||1,true);homeMenu();nyFx();{const go=()=>nyIntro(()=>{if(bonusDue())openBonus();else homeMenu()});if(NEWS12)news12(go);else if(NEWS_GRANT>=0)newsScreen(NEWS_GRANT,go);else if(nyActive()&&nyS().intro!==nySeason())go();else if(bonusDue())openBonus()}
 </script>
 
 <script>
