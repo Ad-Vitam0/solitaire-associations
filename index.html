@@ -3,6 +3,72 @@
 .card.gold::after{content:'🪙';position:absolute;right:3px;bottom:2px;font-size:13px;line-height:1}
 @keyframes goldglow{from{box-shadow:0 0 0 3px #f5c542,0 0 8px 2px rgba(255,200,40,.5)}to{box-shadow:0 0 0 3px #ffe08a,0 0 18px 5px rgba(255,200,40,.9)}}
 @media (prefers-reduced-motion:reduce){.card.gold{animation:none}}
+/* мини-игры */
+.mg-list{display:flex;flex-direction:column;gap:10px;margin:2px 0 4px}
+.mg-row{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;width:100%;text-align:left;font-family:var(--f-display);background:#fff;border:0;border-radius:16px;box-shadow:0 0 0 2px #f1e6cf,0 4px 0 #e6d9bb;padding:10px 12px;min-height:64px;cursor:pointer;color:#2f3640}
+.mg-row:active{transform:translateY(3px);box-shadow:0 0 0 2px #f1e6cf}
+.mg-row:focus-visible,.mg-opt:focus-visible,.mg-card:focus-visible,.mg-chest:focus-visible{outline:3px solid #2f6fe0;outline-offset:3px}
+.mg-ico{font-size:30px;text-align:center;line-height:1}
+.mg-nm{display:block;font-weight:900;font-size:17px}
+.mg-sub{display:block;font-weight:700;font-size:13px;line-height:1.3;color:#7a8390}
+.mg-metas{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.mg-meta{font-weight:800;font-size:12px;color:#7a8390;white-space:nowrap}
+.mg-meta.free{color:#22b14c}
+.mg-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.mg-bar{flex:1;height:12px;border-radius:99px;background:#eadfc6;overflow:hidden}
+.mg-bar i{display:block;height:100%;width:100%;background:#22b14c;border-radius:99px}
+.mg-bar.low i{background:#e0392b}
+.mg-bar.off{background:transparent}
+.mg-sc{font-weight:900;font-size:20px;min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.mg-q{font-weight:800;font-size:15.5px;text-align:center;margin:0 0 10px;color:#3d4550}
+.mg-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mg-opt{font-family:var(--f-display);font-weight:900;font-size:21px;min-height:76px;border:0;border-radius:16px;background:#fff;color:#2f3640;box-shadow:0 0 0 2px #f1e6cf,0 4px 0 #e0d2b0;padding:8px;cursor:pointer;overflow-wrap:anywhere;hyphens:auto;line-height:1.15}
+.mg-opt.sm{font-size:17px}.mg-opt.xs{font-size:14px}
+.mg-opt:active{transform:translateY(3px)}
+.mg-opt.ok{background:#22b14c;color:#fff;box-shadow:0 4px 0 #157a33}
+.mg-opt.bad{background:#e0392b;color:#fff;box-shadow:0 4px 0 #a8271c}
+.mg-opt.dim{opacity:.5}
+.mg-chips{display:flex;flex-wrap:nowrap;gap:6px;justify-content:center;margin:4px 0 12px}
+.mg-chip{background:#fff;border-radius:12px;padding:8px 8px;font-weight:900;font-size:16px;box-shadow:0 0 0 2px #f1e6cf;min-width:0;flex:1 1 0;text-align:center}
+.mg-chip.e{font-size:30px;line-height:1.1;padding:6px 2px}
+.mg-chip.empty{background:transparent;box-shadow:none;border:2px dashed #d9cba8;color:#c3b48f}
+.mg-chip.new{animation:mgPop .35s cubic-bezier(.2,1.4,.4,1)}
+.mg-more{display:block;width:100%;flex:none}
+.mg-pts{margin:8px 0 10px!important}
+.mg-sort{position:relative;display:grid;grid-template-columns:1fr 1fr;height:270px;border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;box-shadow:0 0 0 3px #fff,0 0 0 5px #f1e6cf;transition:box-shadow .15s}
+.mg-sort.okf{box-shadow:0 0 0 3px #22b14c,0 0 0 6px #b9ecc8}
+.mg-sort.badf{box-shadow:0 0 0 3px #e0392b,0 0 0 6px #ffc9c2}
+.mg-side{display:flex;flex-direction:column;align-items:center;padding:14px 8px;font-weight:900;font-size:17px;line-height:1.15;text-align:center;color:#fff;overflow-wrap:anywhere}
+.mg-side.l{background:#2f6fe0}.mg-side.r{background:#e8890c}
+.mg-side span{margin-top:auto;font-size:30px;opacity:.8}
+.mg-word{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fffaf0;color:#2f3640;border-radius:14px;padding:16px 18px;font-weight:900;font-size:25px;line-height:1.15;box-shadow:0 6px 0 rgba(0,0,0,.25);max-width:76%;text-align:center;pointer-events:none;overflow-wrap:anywhere}
+.mg-word.sm{font-size:20px}.mg-word.xs{font-size:16px}
+.mg-mem{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.mg-card{position:relative;height:84px;border:0;border-radius:14px;padding:4px;font-family:var(--f-display);font-weight:900;font-size:15px;line-height:1.1;cursor:pointer;background:linear-gradient(135deg,var(--back-2),var(--back));box-shadow:0 4px 0 #1f4fae;display:flex;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere;color:#2f3640}
+.mg-card::before{content:"?";position:absolute;color:rgba(255,255,255,.6);font-size:30px}
+.mg-card .f{visibility:hidden}
+.mg-card.e .f{font-size:42px;line-height:1}
+.mg-card.up{background:#fff;box-shadow:0 0 0 2px #f1e6cf,0 4px 0 #e0d2b0;animation:mgPop .25s ease-out}
+.mg-card.up::before{content:none}
+.mg-card.up .f{visibility:visible}
+.mg-card.hit{background:#d7f5df;box-shadow:0 0 0 2px #8fd3a3,0 4px 0 #8fd3a3}
+.mg-wheelbox{position:relative;width:min(270px,70vw);aspect-ratio:1;margin:10px auto 16px}
+.mg-wheelbox svg{width:100%;height:100%;display:block;transition:transform 4.2s cubic-bezier(.12,.7,.1,1);border-radius:50%;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.mg-ptr{position:absolute;left:50%;top:-10px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid #2f3640;transform:translateX(-50%);z-index:2}
+.mg-prize{text-align:center;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px}
+.mg-prize b{display:inline-flex;align-items:center;gap:5px;font-size:26px;font-weight:900;color:#d78a00}
+#mgWAct .sbtn{width:100%}
+.mg-chests{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 4px}
+.mg-chest{font-family:var(--f-display);border:0;border-radius:16px;background:#fff;box-shadow:0 0 0 2px #f1e6cf,0 4px 0 #e0d2b0;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:#2f3640}
+.mg-cico{font-size:44px;line-height:1}
+.mg-chest small{font-weight:900;font-size:14px;line-height:1.1;text-align:center;display:inline-flex;align-items:center;gap:3px}
+.mg-chest.pick{background:#fff3c4;box-shadow:0 0 0 3px #ffc928,0 4px 0 #c98e00}
+.mg-chest.dim{opacity:.6}
+.mg-chest:active{transform:translateY(3px)}
+@keyframes mgPop{from{transform:scale(.88)}}
+.mg-word.in{animation:mgWordIn .22s ease-out}
+@keyframes mgWordIn{from{transform:translate(-50%,-50%) scale(.85)}}
+@media (prefers-reduced-motion:reduce){.mg-chip.new,.mg-word.in,.mg-card.up,.mg-wheelbox svg,.mg-sort{animation:none;transition:none}}
 </style></head><body>
 <title>Пасьянс Картотека</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1118,7 +1184,7 @@ const app=$('#app'),slotsEl=$('#slots'),tabEl=$('#tableau'),stockEl=$('#stock'),
 let busy=false,ovOpen=false,fresh=new Set(),flipId=null,toastTimer=null,dailyMode=false;
 let PROG={level:1,best:{},coins:150,tokens:0,home:{},daily:{},bonus:{}};
 try{const p=JSON.parse(localStorage.getItem('kartoteka:prog')||'null');if(p&&p.level)PROG=Object.assign(PROG,p)}catch(e){}
-PROG.tokens=PROG.tokens||0;PROG.home=PROG.home||{};PROG.home.done=PROG.home.done||{};PROG.home.choice=PROG.home.choice||{};PROG.home.rewarded=PROG.home.rewarded||{};PROG.daily=PROG.daily||{};PROG.bonus=PROG.bonus||{};PROG.album=PROG.album||{};PROG.chest=PROG.chest||{};PROG.streak=PROG.streak||0;PROG.ny=PROG.ny||{snow:0,claimed:{},deco:{},season:0,intro:0};PROG.ny.claimed=PROG.ny.claimed||{};PROG.ny.deco=PROG.ny.deco||{};
+PROG.tokens=PROG.tokens||0;PROG.home=PROG.home||{};PROG.home.done=PROG.home.done||{};PROG.home.choice=PROG.home.choice||{};PROG.home.rewarded=PROG.home.rewarded||{};PROG.daily=PROG.daily||{};PROG.bonus=PROG.bonus||{};PROG.album=PROG.album||{};PROG.chest=PROG.chest||{};PROG.streak=PROG.streak||0;PROG.ny=PROG.ny||{snow:0,claimed:{},deco:{},season:0,intro:0};PROG.ny.claimed=PROG.ny.claimed||{};PROG.ny.deco=PROG.ny.deco||{};PROG.mini=PROG.mini||{};PROG.mini.best=PROG.mini.best||{};PROG.mini.plays=PROG.mini.plays||{};
 {const mb=Object.keys(PROG.best).reduce((m,k)=>Math.max(m,+k),0);PROG.top=Math.max(PROG.top||1,PROG.level||1,mb+1)}
 let NEWS_GRANT=-1;if(PROG.news!=='v9'){const had=Object.keys(PROG.best).length>0||(PROG.level||1)>1;NEWS_GRANT=had?(PROG.migr?0:Math.min(15,Object.keys(PROG.best).length)):-1;PROG.tokens+=Math.max(0,NEWS_GRANT);PROG.migr=1;PROG.news='v9';try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
 let NEWS12=false;if(PROG.news!=='v12'){const had=Object.keys(PROG.best).length>0||(PROG.level||1)>1;if(had&&!PROG.gift12){PROG.coins+=300;PROG.gift12=1;NEWS12=true}PROG.news='v12';try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
@@ -1130,6 +1196,7 @@ function loadLevel(L,resume,daily){
   S=genLevel(L);S.tipIce2=S.cols.some(c=>c.some(o=>o.ice===2));undoUsed=false;pendingNote='';let resumed=false;
   if(daily){dailyMode=true}else{dailyMode=false;PROG.level=L;saveProg()}
   if(resume){try{const g=sv;if(g&&g.L===L&&(g.nc||4)===NC){Object.assign(S,JSON.parse(g.s));S.hist=g.h||[];S.got=g.g||{};S.freeHints=g.fh||0;resumed=true}}catch(e){}}
+  if(PROG.hintBank&&!daily){S.freeHints+=PROG.hintBank;PROG.hintBank=0;saveProg()}
   fresh=new Set();flipId=null;hideToast();layout();render();if(!daily)saveGame();
   if(!resumed&&L>20&&!daily)showNote(levelPlan(L).note.replace('{slots}',S.slots.length));
   else if(!resumed&&S.treasure)showNote('💰 Сокровищница! В этом уровне спрятано много монеток.');
@@ -1358,7 +1425,7 @@ function reshuffle(){
 function restart(){if(busy)return;if(!dailyMode&&S&&S.moves>0&&PROG.streak){PROG.streak=0;saveProg()}if(dailyMode)loadLevel(dailyNum(),false,true);else loadLevel(S.L,false)}
 $('#bUndo').onclick=undo;$('#bHint').onclick=hint;$('#bRestart').onclick=restart;$('#bShuffle').onclick=reshuffle;$('#bJoker').onclick=joker;
 document.addEventListener('keydown',e=>{
-  if(ovOpen){if(e.key==='Escape'&&!document.querySelector('.lose, .home'))closeOv();return}
+  if(ovOpen){if(e.key==='Escape'&&!document.querySelector('.lose, .home, .mg'))closeOv();return}
   if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}
   else if(e.key===' '&&e.target===document.body){e.preventDefault();draw()}
 });
@@ -1399,7 +1466,7 @@ function hideToast(){clearTimeout(toastTimer);$('#toastHost').innerHTML=''}
 function stuckToast(){toast('Похоже, ходов больше нет. Отмените ход, позовите джокера или начните уровень заново.',
   '<button class="btn primary" data-t="undo" type="button">Отменить ход</button><button class="btn" data-t="joker" type="button">Джокер · 60</button><button class="btn" data-t="restart" type="button">Заново</button><button class="btn" data-t="close" type="button">Закрыть</button>')}
 function openOv(html){hideToast();ovOpen=true;const host=$('#ovHost');host.innerHTML=`<div class="ov"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
-  host.querySelector('.ov').addEventListener('pointerdown',e=>{if(e.target.classList.contains('ov')&&!host.querySelector('.lose, .home'))closeOv()});
+  host.querySelector('.ov').addEventListener('pointerdown',e=>{if(e.target.classList.contains('ov')&&!host.querySelector('.lose, .home, .mg'))closeOv()});
   const f=host.querySelector('.sbtn.go')||host.querySelector('.lv.cur')||host.querySelector('.sbtn');if(f)f.focus({preventScroll:true});const sh=host.querySelector('.sheet');if(sh)sh.scrollTop=0}
 function closeOv(){ovOpen=false;$('#ovHost').innerHTML='';if(pendingNote)setTimeout(flushNote,300)}
 function starsFor(){
@@ -1415,8 +1482,8 @@ function win(){
   PROG.streak=(PROG.streak||0)+1;const sb=PROG.streak>=2?Math.min(PROG.streak,6)*5:0;
   const reward=20+st*10+left+sb;PROG.coins+=reward;
   const tok=1+(st>=3?1:0);PROG.tokens+=tok;
-  const extra=[];
-  if(S.L%10===0&&!PROG.chest[S.L]){PROG.chest[S.L]=1;PROG.coins+=150;PROG.tokens+=3;extra.push(`🧰 <b>Сундук за ${S.L} уровней:</b> +150 монет и +3 жетона!`)}
+  const extra=[];let boss=0;
+  if(S.L%10===0&&!PROG.chest[S.L]){boss=1;PROG.chest[S.L]=1;PROG.coins+=150;PROG.tokens+=3;extra.push(`🧰 <b>Сундук за ${S.L} уровней:</b> +150 монет и +3 жетона!<br>А ещё один сундук на выбор из трёх.`)}
   {const sn=Object.keys(S.got).filter(k=>S.cards[k]&&S.cards[k].b==='snow').length;
    if(sn)extra.push(`<span class="nywin"><b>+${sn} ❄</b> для новогодней ярмарки, всего ${nyS().snow}</span>`)}
   const q=[].concat(questEv('win'),st>=3?questEv('star3'):[],S.helped?[]:questEv('nohelp'));
@@ -1440,9 +1507,10 @@ function win(){
    </div>`);
   confetti(innerWidth/2,innerHeight*.35,extra.length?200:140);
   {const el=$('#rew');const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(reward*k);if(k<1&&el.isConnected)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
-  $('#oAgain').onclick=()=>{closeOv();loadLevel(S.L,false)};
-  $('#oNext').onclick=()=>{closeOv();loadLevel(next,false)};
-  $('#oMain').onclick=()=>{closeOv();loadLevel(next,false);homeMenu()};
+  const afterWin=f=>()=>{closeOv();if(boss)chestPick(f);else f()};
+  $('#oAgain').onclick=afterWin(()=>loadLevel(S.L,false));
+  $('#oNext').onclick=afterWin(()=>loadLevel(next,false));
+  $('#oMain').onclick=afterWin(()=>{loadLevel(next,false);homeMenu()});
 }
 function lose(){
   if(ovOpen)return;hideToast();sfx('lose');const lostStreak=dailyMode?0:(PROG.streak||0);if(!dailyMode&&PROG.streak){PROG.streak=0;saveProg()}
@@ -2642,7 +2710,8 @@ function homeMenu(){
      ${nyActive()?`<div class="hrow"><button class="sbtn ny" id="hNy" type="button">❄ Новогодняя ярмарка${nyReady()?' <span class="badge2">!</span>':''}</button></div>`:''}
      <div class="hrow"><button class="sbtn gold" id="hHouse" type="button">🏠 Мой дом ${hp.done}/${hp.total}${canBuyHome()?' <span class="badge2">!</span>':''}</button><button class="sbtn soft" id="hDaily" type="button">📅 Уровень дня${dailyDone()?' ✓':''}</button></div>
      <div class="hrow"><button class="sbtn soft" id="hQuests" type="button">📋 Задания${qr?` <span class="badge2">${qr}</span>`:''}</button><button class="sbtn soft" id="hBonus" type="button">🎁 Подарок${due?' <span class="badge2">1</span>':' ✓'}</button></div>
-     <div class="hrow"><button class="sbtn soft" id="hAlbum" type="button">📚 Альбом ${found}/${CATS.length}</button><button class="sbtn soft" id="hLevels" type="button">Уровни</button><button class="sbtn soft" id="hHelp" type="button">Правила</button></div>
+     <div class="hrow"><button class="sbtn soft" id="hAlbum" type="button">📚 Альбом ${found}/${CATS.length}</button><button class="sbtn soft" id="hMini" type="button">🎮 Мини-игры${wheelFree()?' <span class="badge2">!</span>':''}</button></div>
+     <div class="hrow"><button class="sbtn soft" id="hLevels" type="button">Уровни</button><button class="sbtn soft" id="hHelp" type="button">Правила</button></div>
      ${inst}
    </div>`);
   sheetBare();
@@ -2654,9 +2723,181 @@ function homeMenu(){
   $('#hQuests').onclick=()=>{closeOv();questsScreen()};
   $('#hBonus').onclick=()=>{closeOv();openBonus()};
   $('#hAlbum').onclick=()=>{closeOv();albumScreen()};
+  $('#hMini').onclick=miniScreen;
   $('#hLevels').onclick=()=>{closeOv();levels()};
   $('#hHelp').onclick=()=>{closeOv();help()};
   const ib=$('#hInstall');if(ib)ib.onclick=async()=>{const d=deferredPrompt;deferredPrompt=null;ib.remove();try{d.prompt();await d.userChoice}catch(e){}};
+}
+
+/* ---------- Мини-игры ---------- */
+const MINI=[
+ {id:'odd',ico:'🔎',name:'Лишнее слово',sub:'10 слов за 40 секунд',run:()=>oddGame()},
+ {id:'guess',ico:'💡',name:'Угадай тему',sub:'Чем раньше угадаете, тем больше очков',run:()=>guessGame()},
+ {id:'sort',ico:'🧺',name:'Сортировка',sub:'Слова влево или вправо, 30 секунд',run:()=>sortGame()},
+ {id:'mem',ico:'🃏',name:'Мемори',sub:'6 пар: картинка и её название',run:()=>memGame()},
+ {id:'wheel',ico:'🎡',name:'Колесо удачи',sub:'Одно бесплатное вращение в день',run:()=>wheelGame()}];
+const MG_FULL=3;let MG={dead:true};const MG_USED={};
+// родственные темы считаем одной семьёй, чтобы в одном раунде они не попадали рядом
+const MG_FAM=[['Птицы','Хищные птицы','Птичий двор','Морские птицы'],['Дикие звери','Кошачьи','Северные звери','Обезьяны','Грызуны','Австралия'],['Домашние животные','Собаки','Породы кошек','Лошади','Ферма','Змеи','Рептилии','Динозавры'],['Страны','Столицы','Африканские страны','Азиатские страны','Европейские столицы','Континенты','Города России','Город','Валюты','Достопримечательности','Чудеса света'],['Фрукты','Ягоды','Цитрусовые','Пальмы и экзотика','Орехи'],['Овощи','Огород','Грибы','Травы','Деревенские дела'],['Цветы','Полевые цветы','Комнатные растения','Деревья','Хвойные','Сад','Природные зоны'],['Море и отдых','Моря','Океаны','Водоёмы','Острова','Морские жители','Морепродукты','Рыбы','Корабли','Морские чины','Пираты','Рыбалка','Реки России','Горы','Пустыни'],['Сладости','Выпечка','Десерты','Мороженое','Чай','Кофе','Напитки'],['Супы','Пасты','Соусы','Салаты','Блюда мира','Блины и начинки','Колбасы','Сыры','Молочное','Шашлыки','Крупы','Специи','Кухня','Кухонная утварь','Посуда','Ресторан','Вкусы'],['Футбол','Олимпиада','Зимний спорт','Единоборства','Велоспорт','Фитнес','Йога','Спорт','Шахматы','Шахматные термины','Настольные игры','Карточные игры','Масти','Видеоигры','Игрушки','Детская площадка'],['Музыка','Жанры музыки','Музыкальные термины','Оркестр','Композиторы','Танцы','Балет','Театр','Цирк','Фокусы'],['Профессии','Профессии в IT','Кинопрофессии','Больница','Аптека','Суд','Выборы','Детективы'],['Транспорт','Авиация','Железная дорога','Автомобиль','Автомарки','Аэропорт','Вокзал','Дорога','Почта','Гостиница'],['Кино','Мультфильмы','Супергерои','Сказки','Сказочные существа','Мифология','Литература','Писатели','Поэзия','Художники','Рисование','Рыцари','Оружие древних','Музеи','Фото'],['Космос','Планеты','Созвездия','Зодиак','Физика','Энергия','Стихия'],['Компьютер','Интернет','Соцсети','Электроника','Офис','Банк','Деньги','Магазин'],['Погода','Погодные приборы','Природные явления','Времена года','Зима','Новый год','Праздники','Свадьба','Семья','Эмоции','Характер'],['Школа','Школьные предметы','Университет','Экзамены','Канцелярия','Математика','Геометрия','Геометрические тела','Библиотека','Части речи','Знаки препинания','Языки','Буквы греческие','Химэлементы','Измерения'],['Мастерская','Ремонт','Сантехника','Электрика','Стройматериалы','Ремёсла','Ванная','Дом','Мебель','Баня','Спа','Шахта и руда'],['Одежда','Обувь','Головные уборы','Аксессуары','Ювелирка','Самоцветы','Металлы','Ткани','Косметика','Причёски','Запахи'],['Цвета','Пейзаж','Поход','Охота','Части тела','Ведьмино']];
+const MG_FAMIDX={};MG_FAM.forEach((f,i)=>f.forEach(n=>MG_FAMIDX[n]=i));
+// абстрактные темы вроде «Просить» или «Серое» для таких игр слишком расплывчаты
+const MG_SKIP=(()=>{const n=CATS.map(c=>c[0]);return new Set(n.slice(n.indexOf('Просить'),n.indexOf('Путешествие')+1))})();
+const mgKey=c=>c[3]?'p:'+c[2]:MG_FAMIDX[c[0]]!==undefined?'f'+MG_FAMIDX[c[0]]:c[2]||'n:'+c[0];
+const MG_TEXT=CATS.filter(c=>!c[3]&&!c[4]&&c[1].length>=5&&!MG_SKIP.has(c[0])),MG_PIC=CATS.filter(c=>c[3]&&c[1].length>=5);
+const MG_MEMBAD=['Сердца','Растения','Обед','Спорт'];
+function miniS(){const m=PROG.mini;if(m.day!==today()){m.day=today();m.plays={}}return m}
+function miniLeft(id){return Math.max(0,MG_FULL-(miniS().plays[id]||0))}
+function wheelFree(){return miniS().wheel!==today()}
+function mgCounters(){const c=$('#coinN'),t=$('#tokN');if(c)c.textContent=PROG.coins;if(t)t.textContent=PROG.tokens}
+// n тем из пула: разные семьи, без повторов внутри сессии игры
+function mgPick(id,pool,n){const u=MG_USED[id]||(MG_USED[id]=new Set());let fr=pool.filter(c=>!u.has(c));if(fr.length<n*2){u.clear();fr=pool.slice()}
+  shuffle(fr,Math.random);const out=[],ks=new Set();for(const c of fr){const k=mgKey(c);if(ks.has(k))continue;ks.add(k);out.push(c);u.add(c);if(out.length===n)break}return out}
+const mgRnd=n=>Math.floor(Math.random()*n);
+const mgSz=w=>w.length>=15?' xs':w.length>=10?' sm':'';
+function applyHints(){if(PROG.hintBank&&S&&!dailyMode&&PROG.level===S.L){S.freeHints+=PROG.hintBank;PROG.hintBank=0;saveProg();saveGame();render()}}
+function givePrize(p){if(p.c)PROG.coins+=p.c;if(p.t)PROG.tokens+=p.t;if(p.h)PROG.hintBank=(PROG.hintBank||0)+p.h;saveProg();applyHints();mgCounters();sfx('coin')}
+const prizeTxt=p=>p.c?`+${p.c} <i class="coin"></i>`:p.t?`+${p.t} <i class="tok"></i>`:'💡 подсказка';
+function miniScreen(){
+  MG.dead=true;const m=miniS();
+  const rows=MINI.map(g=>{const left=miniLeft(g.id),b=m.best[g.id];
+    const meta=g.id==='wheel'?(wheelFree()?'<span class="mg-meta free">бесплатно</span>':'<span class="mg-meta">завтра</span>'):`<span class="mg-meta${left?' free':''}">${left?'награда '+left+' из '+MG_FULL:'для души'}</span>${b?`<span class="mg-meta">рекорд ${b}</span>`:''}`;
+    return `<button class="mg-row" data-g="${g.id}" type="button"><span class="mg-ico">${g.ico}</span><span><span class="mg-nm">${g.name}</span><span class="mg-sub">${g.sub}</span></span><span class="mg-metas">${meta}</span></button>`}).join('');
+  openOv(`<div class="band blue"><div class="eyebrow">Пара минут отдыха</div><h2>Мини-игры</h2></div>
+   <div class="sbody"><div class="mg-list">${rows}</div>
+     <p class="note">Награда даётся за первые ${MG_FULL} игры каждого вида в день. Дальше можно играть просто для удовольствия, монеты уже не начисляются.</p>
+     <div class="acts2"><button class="sbtn soft" id="oHome" type="button">Главная</button><button class="sbtn go" id="oClose" type="button">К уровню</button></div></div>`);
+  $('#oHome').onclick=()=>{closeOv();homeMenu()};$('#oClose').onclick=closeOv;
+  $('#ovHost').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>MINI.find(g=>g.id===b.dataset.g).run());
+}
+// общий каркас игры: шапка, полоса времени, счёт, сцена и выход
+function mgOpen(id,color,eyebrow,top,stage){
+  MG.dead=true;const g=MG={dead:false,id,sc:0};
+  const def=MINI.find(x=>x.id===id);
+  openOv(`<div class="mg"><div class="band ${color}"><div class="eyebrow" id="mgEy">${eyebrow}</div><h2>${def.name}</h2></div>
+   <div class="sbody">${top}<div id="mgStage">${stage||''}</div><div class="acts2"><button class="sbtn soft" id="mgExit" type="button">К играм</button></div></div></div>`);
+  $('#mgExit').onclick=()=>{g.dead=true;miniScreen()};
+  g.st=$('#mgStage');g.ey=$('#mgEy');g.scEl=$('#mgSc');g.bar=$('#mgBar');
+  return g;
+}
+const mgTopHTML=(timed,sc)=>`<div class="mg-top">${timed?'<div class="mg-bar" id="mgBarW"><i id="mgBar"></i></div>':'<div class="mg-bar off"></div>'}<div class="mg-sc" id="mgSc">${sc}</div></div>`;
+function mgTimer(g,sec,onEnd){const t0=performance.now(),w=$('#mgBarW');
+  const tick=t=>{if(g.dead||!g.bar.isConnected)return;const k=Math.min(1,(t-t0)/1000/sec);g.bar.style.width=(100-100*k)+'%';w.classList.toggle('low',k>.75);if(k>=1){onEnd();return}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+function mgSetSc(g,t){g.scEl.textContent=t}
+function mgFinish(id,score,max,info){
+  const m=miniS(),full=(m.plays[id]||0)<MG_FULL;m.plays[id]=(m.plays[id]||0)+1;
+  const prev=m.best[id]||0,nb=score>prev;if(nb)m.best[id]=score;
+  const coins=full&&score>0?Math.max(5,Math.round(30*Math.min(1,score/max))):0;
+  PROG.coins+=coins;saveProg();mgCounters();
+  const def=MINI.find(x=>x.id===id),left=miniLeft(id),good=score>=max*.7;
+  sfx(good||nb?'win':'cat');
+  openOv(`<div class="band ${good?'':'blue'}"><div class="eyebrow">${nb&&prev?'Новый рекорд!':'Игра окончена'}</div><h2>${def.name}</h2></div>
+   <div class="sbody"><div class="stats2"><div class="stat"><span class="k">${info||'Очки'}</span><span class="v">${score}<small>/ ${max}</small></span></div><div class="stat gold"><span class="k">Монеты</span><span class="v"><i class="coin"></i>+${coins}</span></div></div>
+     <p class="note">${full?(left?`Награда за игру: ещё ${left} из ${MG_FULL} сегодня.`:'Это была последняя игра с наградой на сегодня.'):'Награда за сегодня уже получена, эта игра для удовольствия.'} Рекорд: ${m.best[id]||0}.</p>
+     <div class="acts2"><button class="sbtn soft" id="oBack" type="button">К играм</button><button class="sbtn go" id="oAgain" type="button">Ещё раз</button></div></div>`);
+  if(good||nb)confetti(innerWidth/2,innerHeight*.3,90);
+  $('#oBack').onclick=miniScreen;$('#oAgain').onclick=def.run;
+}
+/* 1. Лишнее слово */
+function oddRound(){for(let t=0;t<40;t++){const [A,B]=mgPick('odd',MG_TEXT,2);if(!B)continue;
+  const a=shuffle(A[1].filter(w=>!B[1].includes(w)),Math.random),b=B[1].filter(w=>!A[1].includes(w));
+  if(a.length<3||!b.length)continue;const odd=b[mgRnd(b.length)];return{ws:shuffle(a.slice(0,3).concat(odd),Math.random),odd}}}
+function oddGame(){
+  const g=mgOpen('odd','','Слово 1 из 10',mgTopHTML(1,'0'));g.n=0;let end=false;
+  const fin=()=>{if(end)return;end=true;g.dead=true;mgFinish('odd',g.sc,10)};
+  const show=()=>{const rd=oddRound();g.lock=false;g.ey.textContent=`Слово ${g.n+1} из 10`;
+    g.st.innerHTML=`<p class="mg-q">Найдите слово из другой темы</p><div class="mg-opts">${rd.ws.map((w,i)=>`<button class="mg-opt${mgSz(w)}" data-i="${i}" type="button">${w}</button>`).join('')}</div>`;
+    g.st.querySelectorAll('.mg-opt').forEach(b=>b.onclick=()=>{if(g.lock||g.dead)return;g.lock=true;const ok=rd.ws[+b.dataset.i]===rd.odd;
+      if(ok){g.sc++;mgSetSc(g,g.sc);sfx('cat')}else sfx('err');
+      g.st.querySelectorAll('.mg-opt').forEach((x,i)=>{const r=rd.ws[i]===rd.odd;x.classList.add(r?'ok':x===b?'bad':'dim')});
+      setTimeout(()=>{if(g.dead)return;g.n++;if(g.n>=10)fin();else show()},ok?420:950)})};
+  show();mgTimer(g,40,fin);
+}
+/* 2. Угадай тему */
+function guessRound(){for(let t=0;t<40;t++){const pic=Math.random()<.35,opts=mgPick(pic?'guessp':'guesst',pic?MG_PIC:MG_TEXT,4);if(opts.length<4)continue;
+  const ans=opts[mgRnd(4)],ws=shuffle(ans[1].slice(),Math.random).slice(0,5);if(ws.length<5)continue;
+  if(opts.some(c=>c!==ans&&ws.some(w=>c[1].includes(w))))continue;return{pic,ans,ws,opts:shuffle(opts.slice(),Math.random)}}}
+function guessGame(){
+  const g=mgOpen('guess','blue','Тема 1 из 5',mgTopHTML(0,'0'));g.n=0;
+  const show=()=>{const rd=guessRound();g.lock=false;g.sh=1;g.ey.textContent=`Тема ${g.n+1} из 5`;
+    const draw=()=>{g.st.innerHTML=`<p class="mg-q">Что это за тема? Слов открыто: ${g.sh}</p><div class="mg-chips">${rd.ws.map((w,i)=>i<g.sh?`<span class="mg-chip${rd.pic?' e':''}${i===g.sh-1&&g.sh>1?' new':''}">${w}</span>`:'<span class="mg-chip empty">?</span>').join('')}</div>
+       ${g.sh<5?`<button class="sbtn soft mg-more" id="mgMore" type="button">Открыть ещё слово</button>`:''}
+       <p class="note mg-pts">Ответ сейчас даст ${6-g.sh} ${plural(6-g.sh,'очко','очка','очков')}</p>
+       <div class="mg-opts">${rd.opts.map((c,i)=>`<button class="mg-opt${mgSz(c[0])}" data-i="${i}" type="button">${c[0]}</button>`).join('')}</div>`;
+      const mb=$('#mgMore');if(mb)mb.onclick=()=>{if(g.lock||g.dead)return;g.sh++;sfx('flip');draw()};
+      g.st.querySelectorAll('.mg-opt').forEach(b=>b.onclick=()=>{if(g.lock||g.dead)return;g.lock=true;const ok=rd.opts[+b.dataset.i]===rd.ans;
+        if(ok){g.sc+=6-g.sh;mgSetSc(g,g.sc);sfx('cat')}else sfx('err');
+        g.st.querySelectorAll('.mg-opt').forEach((x,i)=>{const r=rd.opts[i]===rd.ans;x.classList.add(r?'ok':x===b?'bad':'dim')});
+        setTimeout(()=>{if(g.dead)return;g.n++;if(g.n>=5){g.dead=true;mgFinish('guess',g.sc,25)}else show()},ok?800:1400)})};
+    draw()};
+  show();
+}
+/* 3. Сортировка */
+function sortGame(){
+  const g=mgOpen('sort','red','Слева и справа',mgTopHTML(1,'0'),`<div class="mg-sort" id="mgSort"><div class="mg-side l"><b id="sL"></b><span>◀</span></div><div class="mg-side r"><b id="sR"></b><span>▶</span></div><div class="mg-word" id="sW"></div></div><p class="note">Нажмите на левую или правую половину, или смахните слово в нужную сторону</p>`);
+  let q=[],cur=null,end=false;
+  const pair=()=>{for(let t=0;t<40;t++){const [A,B]=mgPick('sort',MG_TEXT,2);if(!B)continue;
+    const a=A[1].filter(w=>!B[1].includes(w)),b=B[1].filter(w=>!A[1].includes(w));if(a.length<4||b.length<4)continue;
+    const sw=Math.random()<.5,nm=sw?[B[0],A[0]]:[A[0],B[0]];
+    q=shuffle(a.map(w=>({w,s:sw?1:0})).concat(b.map(w=>({w,s:sw?0:1}))),Math.random);
+    $('#sL').textContent=nm[0];$('#sR').textContent=nm[1];return}};
+  const next=()=>{if(!q.length)pair();cur=q.pop();const el=$('#sW');el.className='mg-word'+mgSz(cur.w);el.textContent=cur.w;void el.offsetWidth;el.classList.add('in')};
+  const pick=s=>{if(g.dead||end||!cur)return;const ok=cur.s===s;
+    if(ok){g.sc++;sfx('flip')}else{g.sc=Math.max(0,g.sc-1);sfx('err')}
+    mgSetSc(g,g.sc);const st=$('#mgSort');st.classList.remove('okf','badf');void st.offsetWidth;st.classList.add(ok?'okf':'badf');next()};
+  const kd=e=>{if(g.dead||!g.bar.isConnected){document.removeEventListener('keydown',kd);return}if(e.key==='ArrowLeft')pick(0);else if(e.key==='ArrowRight')pick(1)};
+  const fin=()=>{if(end)return;end=true;g.dead=true;document.removeEventListener('keydown',kd);mgFinish('sort',g.sc,20)};
+  document.addEventListener('keydown',kd);
+  const area=$('#mgSort');let x0=null;
+  area.addEventListener('pointerdown',e=>{x0=e.clientX});
+  area.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,r=area.getBoundingClientRect();x0=null;pick(Math.abs(dx)>30?(dx<0?0:1):(e.clientX<r.left+r.width/2?0:1))});
+  area.addEventListener('pointercancel',()=>{x0=null});
+  pair();next();mgTimer(g,30,fin);
+}
+/* 4. Мемори */
+function memGame(){
+  const cs=mgPick('mem',MG_PIC.filter(c=>!MG_MEMBAD.includes(c[0])),6),cards=[];
+  cs.forEach((c,i)=>{cards.push({p:i,e:1,t:c[1][mgRnd(4)]},{p:i,e:0,t:c[0]})});shuffle(cards,Math.random);
+  const g=mgOpen('mem','blue','Найдите пары',mgTopHTML(0,'0 ходов'),`<div class="mg-mem">${cards.map((c,i)=>`<button class="mg-card${c.e?' e':''}" data-i="${i}" type="button" aria-label="Карточка ${i+1}"><span class="f">${c.t}</span></button>`).join('')}</div><p class="note">Откройте две карточки: картинку и название темы, к которой она относится</p>`);
+  let open=[],moves=0,hits=0;const els=[...g.st.querySelectorAll('.mg-card')];
+  els.forEach((b,i)=>b.onclick=()=>{if(g.dead||g.lock||open.includes(i)||b.classList.contains('hit'))return;
+    b.classList.add('up');sfx('flip');open.push(i);if(open.length<2)return;
+    moves++;mgSetSc(g,moves+' '+plural(moves,'ход','хода','ходов'));const [a,c]=open;open=[];
+    if(cards[a].p===cards[c].p){hits++;els[a].classList.add('hit');els[c].classList.add('hit');sfx('cat');
+      if(hits===6){g.dead=true;setTimeout(()=>mgFinish('mem',Math.max(1,20-(moves-6)),20,'Очки, ходов: '+moves),700)}}
+    else{g.lock=true;setTimeout(()=>{els[a].classList.remove('up');els[c].classList.remove('up');g.lock=false},850)}});
+}
+/* 5. Колесо удачи */
+const WHEEL=[{c:10},{t:1},{c:20},{h:1},{c:15},{t:2},{c:30},{c:25}];
+function wheelSvg(){let s='<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="99" fill="#e0392b"/>';
+  WHEEL.forEach((p,i)=>{const a0=(i*45-90)*Math.PI/180,a1=((i+1)*45-90)*Math.PI/180,pt=(a,r)=>(100+r*Math.cos(a)).toFixed(2)+' '+(100+r*Math.sin(a)).toFixed(2);
+    s+=`<path d="M100 100L${pt(a0,92)}A92 92 0 0 1 ${pt(a1,92)}Z" fill="${i%2?'#fff3d6':'#ffc54a'}"/><g transform="rotate(${i*45+22.5} 100 100)">`;
+    if(p.c)s+=`<circle cx="100" cy="34" r="9" fill="#f4b81f" stroke="#c98a10" stroke-width="2"/><text x="100" y="64" text-anchor="middle" font-size="20" font-weight="900" fill="#5a3b00">${p.c}</text>`;
+    else if(p.t)s+=`<rect x="92" y="26" width="16" height="16" rx="3" fill="#2f7ff0" stroke="#1b4fc9" stroke-width="2" transform="rotate(45 100 34)"/><text x="100" y="64" text-anchor="middle" font-size="20" font-weight="900" fill="#1b4fc9">${p.t}</text>`;
+    else s+=`<text x="100" y="58" text-anchor="middle" font-size="30">💡</text>`;
+    s+='</g>'});
+  return s+'<circle cx="100" cy="100" r="13" fill="#fff" stroke="#e0392b" stroke-width="4"/></svg>'}
+function wheelGame(){
+  const free=wheelFree();
+  const g=mgOpen('wheel','','Раз в день',`<div class="mg-wheelbox"><i class="mg-ptr"></i>${wheelSvg()}</div>`,`<div id="mgWAct">${free?'<button class="sbtn go" id="mgSpin" type="button">Крутить</button>':'<p class="note">Сегодня вы уже крутили. Новое вращение будет завтра.</p>'}</div>`);
+  const sp=$('#mgSpin');if(!sp)return;
+  sp.onclick=()=>{sp.disabled=true;const m=miniS();m.wheel=today();const i=mgRnd(WHEEL.length),p=WHEEL[i];givePrize(p);saveProg();
+    const svg=$('#ovHost .mg-wheelbox svg'),red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    svg.style.transform=`rotate(${360*5+360-(i*45+22.5)+(Math.random()*24-12)}deg)`;sfx('flip');
+    setTimeout(()=>{if(!svg.isConnected)return;sfx('win');confetti(innerWidth/2,innerHeight*.35,80);
+      $('#mgWAct').innerHTML=`<div class="mg-prize">Выпало: <b>${prizeTxt(p)}</b></div>${p.h?'<p class="note">Бесплатная подсказка уже ждёт вас в игре.</p>':''}`},red?300:4300)};
+}
+/* Три сундука после каждого десятого уровня */
+function chestPick(done){
+  const pr=shuffle([{c:50+10*mgRnd(6)},{t:1+mgRnd(2)},{h:1}],Math.random);let got=false;
+  openOv(`<div class="mg"><div class="band red"><div class="eyebrow">Награда за ${S.L} уровней</div><h2>Выберите сундук</h2></div>
+   <div class="sbody"><div class="mg-chests">${pr.map((p,i)=>`<button class="mg-chest" data-i="${i}" type="button" aria-label="Сундук ${i+1}"><span class="mg-cico">🧰</span><small>&nbsp;</small></button>`).join('')}</div>
+     <p class="note" id="mgCn">В одном сундуке монеты, в другом жетоны, в третьем бесплатная подсказка. Забрать можно только один.</p>
+     <div class="acts2"><button class="sbtn go" id="mgNext" type="button" disabled>Дальше</button></div></div></div>`);
+  const bs=[...$('#ovHost').querySelectorAll('.mg-chest')];
+  bs.forEach((b,i)=>b.onclick=()=>{if(got)return;got=true;givePrize(pr[i]);sfx('win');confetti(innerWidth/2,innerHeight*.4,100);
+    bs.forEach((x,k)=>{x.classList.add(k===i?'pick':'dim');x.querySelector('.mg-cico').textContent=pr[k].c?'🪙':pr[k].t?'💎':'💡';x.querySelector('small').innerHTML=pr[k].h?'подсказка':prizeTxt(pr[k])});
+    $('#mgCn').textContent='Остальные сундуки были такими. Ваш приз уже получен.';$('#mgNext').disabled=false;$('#mgNext').focus()});
+  $('#mgNext').onclick=()=>{closeOv();done()};
 }
 
 $('#bLevels').onclick=homeMenu;
