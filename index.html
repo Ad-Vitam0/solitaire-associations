@@ -1220,14 +1220,14 @@ let busy=false,ovOpen=false,fresh=new Set(),flipId=null,toastTimer=null,dailyMod
 let PROG={level:1,best:{},coins:150,tokens:0,home:{},daily:{},bonus:{}};
 try{const p=JSON.parse(localStorage.getItem('kartoteka:prog')||'null');if(p&&p.level)PROG=Object.assign(PROG,p)}catch(e){}
 PROG.tokens=PROG.tokens||0;PROG.home=PROG.home||{};PROG.home.done=PROG.home.done||{};PROG.home.choice=PROG.home.choice||{};PROG.home.rewarded=PROG.home.rewarded||{};PROG.daily=PROG.daily||{};PROG.bonus=PROG.bonus||{};PROG.album=PROG.album||{};PROG.chest=PROG.chest||{};PROG.streak=PROG.streak||0;PROG.ny=PROG.ny||{snow:0,claimed:{},deco:{},season:0,intro:0};PROG.ny.claimed=PROG.ny.claimed||{};PROG.ny.deco=PROG.ny.deco||{};PROG.mini=PROG.mini||{};PROG.mini.best=PROG.mini.best||{};PROG.mini.plays=PROG.mini.plays||{};
-PROG.ch=PROG.ch||{seen:{}};PROG.ch.seen=PROG.ch.seen||{};PROG.st=PROG.st||{};PROG.medals=PROG.medals||{};PROG.story=PROG.story||{};PROG.albumPg=PROG.albumPg||{};
+PROG.ch=PROG.ch||{seen:{}};PROG.ch.seen=PROG.ch.seen||{};if(Array.isArray(PROG.ch.seen))PROG.ch.seen={};PROG.st=PROG.st||{};PROG.medals=PROG.medals||{};PROG.story=PROG.story||{};PROG.albumPg=PROG.albumPg||{};
 {const mb=Object.keys(PROG.best).reduce((m,k)=>Math.max(m,+k),0);PROG.top=Math.max(PROG.top||1,PROG.level||1,mb+1)}
 let NEWS_GRANT=-1;if(!PROG.news){const had=Object.keys(PROG.best).length>0||(PROG.level||1)>1;NEWS_GRANT=had?(PROG.migr?0:Math.min(15,Object.keys(PROG.best).length)):-1;PROG.tokens+=Math.max(0,NEWS_GRANT);PROG.migr=1;PROG.news='v9';try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
 let NEWS12=false;if(PROG.news!=='v12'){const had=Object.keys(PROG.best).length>0||(PROG.level||1)>1;if(had&&!PROG.gift12){PROG.coins+=300;PROG.gift12=1;NEWS12=true}PROG.news='v12';try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
 // дата последнего визита нужна для подарка за возвращение: пока подарок не забран, дату не двигаем
 let RET=0;{const d=PROG.visit?dateDiffDays(PROG.visit,today()):0;if(d>=3)RET=d;else PROG.visit=today()}
 function saveProg(){if(!RET)PROG.visit=today();try{localStorage.setItem('kartoteka:prog',JSON.stringify(PROG))}catch(e){}}
-function saveGame(){if(CH)return;try{localStorage.setItem('kartoteka:game14',JSON.stringify({L:S.L,nc:NC,ny:NYON?1:0,s:snap(),h:S.hist.slice(-60),g:S.got,fh:S.freeHints}))}catch(e){}}
+function saveGame(){if(CH||dailyMode)return;try{localStorage.setItem('kartoteka:game14',JSON.stringify({L:S.L,nc:NC,ny:NYON?1:0,s:snap(),h:S.hist.slice(-60),g:S.got,fh:S.freeHints}))}catch(e){}}
 function loadLevel(L,resume,daily,ch){
   let sv=null;if(resume){try{sv=JSON.parse(localStorage.getItem('kartoteka:game14')||'null')}catch(e){}}
   NYON=sv&&sv.L===L?!!sv.ny:!daily&&nyActive();
@@ -1290,7 +1290,7 @@ function obst(o,html){
 const BONUS_MSG={coin:'🪙 Монетка! +5 монет',gold:'✨ Золотое слово! +5 монет',time:'⏳ Песочные часы! +3 хода',bulb:'💡 Лампочка! Следующая подсказка бесплатно'};
 function takeBonuses(){if(!S.bq||!S.bq.length)return;const msgs=[];let add=0;
   let sn=0;S.bq.forEach(b=>{if(b==='snow'){sn++;return}if(b==='coin')add+=5;if(b==='gold')add+=5;msgs.push(BONUS_MSG[b])});S.bq=[];
-  if(sn){nyS().snow+=sn;PROG.st.snow=(PROG.st.snow||0)+sn;saveProg();msgs.push('❄ '+(sn>1?'+'+sn+' снежинки':'Снежинка')+' для ярмарки')}
+  if(sn&&nyActive())msgs.push('❄ '+(sn>1?'+'+sn+' снежинки':'Снежинка')+'! Засчитаем после победы')
   if(add){PROG.coins+=add;saveProg();const el=$('#coins');if(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}
   try{sfx('coin')}catch(e){}setTimeout(()=>toast(msgs.join(' · ')),60);
 }
@@ -1464,7 +1464,7 @@ function reshuffle(){
 function restart(){if(busy)return;if(!dailyMode&&S&&S.moves>0&&PROG.streak){PROG.streak=0;saveProg()}if(CH)loadLevel(CH.L,false,true,CH);else if(dailyMode)loadLevel(dailyNum(),false,true);else loadLevel(S.L,false)}
 $('#bUndo').onclick=undo;$('#bHint').onclick=hint;$('#bRestart').onclick=restart;$('#bShuffle').onclick=reshuffle;$('#bJoker').onclick=joker;
 document.addEventListener('keydown',e=>{
-  if(ovOpen){if(e.key==='Escape'&&!document.querySelector('.lose, .home, .mg'))closeOv();return}
+  if(ovOpen){if(e.key==='Escape'&&!document.querySelector('.lose, .home, .mg, .nodis'))closeOv();return}
   if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}
   else if(e.key===' '&&e.target===document.body){e.preventDefault();draw()}
 });
@@ -1522,13 +1522,14 @@ function win(){
   const reward=20+st*10+left+sb;PROG.coins+=reward;
   const tok=1+(st>=3?1:0);PROG.tokens+=tok;
   const extra=[];let boss=0;
-  if(S.L%10===0&&!PROG.chest[S.L]){boss=1;PROG.chest[S.L]=1;PROG.coins+=150;PROG.tokens+=3;extra.push(`🧰 <b>Сундук за ${S.L} уровней:</b> +150 монет и +3 жетона!<br>А ещё один сундук на выбор из трёх.`)}
-  {const sn=Object.keys(S.got).filter(k=>S.cards[k]&&S.cards[k].b==='snow').length;
+  if(S.L%10===0&&!PROG.chest[S.L]){boss=1;PROG.chest[S.L]=1;PROG.chestPick=S.L;PROG.coins+=150;PROG.tokens+=3;extra.push(`🧰 <b>Сундук за ${S.L} уровней:</b> +150 монет и +3 жетона!<br>А ещё один сундук на выбор из трёх.`)}
+  {const sn=nyActive()?Object.keys(S.got).filter(k=>S.cards[k]&&S.cards[k].b==='snow').length:0;
+   if(sn){nyS().snow+=sn;PROG.st.snow=(PROG.st.snow||0)+sn}
    if(sn)extra.push(`<span class="nywin"><b>+${sn} ❄</b> для новогодней ярмарки, всего ${nyS().snow}</span>`)}
   const tp=levelPlan(S.L).type;
   const q=[].concat(questEv('win'),st>=3?questEv('star3'):[],S.helped?[]:questEv('nohelp'),questEv('t_'+tp),S.helped?[]:questEv('tnh_'+tp));
   q.forEach(t=>extra.push(`📋 Задание выполнено: «${t}» — заберите награду в «Заданиях».`));
-  {const sm=seasonAdd(st);if(sm)extra.push(sm)}
+  {const sm=seasonAdd(Math.max(0,st-prev));if(sm)extra.push(sm)}
   {const lg=lgWin(S.L,st,S.L%10===0);if(lg)extra.push(lg)}
   {const mm=medalMsg();if(mm)extra.push('🏅 '+mm)}
   PROG.top=Math.max(PROG.top||1,S.L+1);
@@ -1536,7 +1537,7 @@ function win(){
   PROG.level=next;saveProg();try{localStorage.removeItem('kartoteka:game14')}catch(e){}
   $('#coinN').textContent=PROG.coins;$('#tokN').textContent=PROG.tokens;
   sfx('win');
-  openOv(`<div class="band"><div class="eyebrow">Все карты разложены</div><h2>Уровень ${S.L} пройден!</h2>
+  openOv(`<div class="${boss?'nodis':''}"><div class="band"><div class="eyebrow">Все карты разложены</div><h2>Уровень ${S.L} пройден!</h2>
      <div class="bigstars" aria-label="${st} из 3 звёзд">${[0,1,2].map(k=>`<span class="st${k<st?'':' off'}">★</span>`).join('')}</div></div>
    <div class="sbody">
      <div class="stats2 three">
@@ -1548,10 +1549,10 @@ function win(){
      <p class="note">Монеты: 20 за уровень + ${st*10} за звёзды + ${left} за оставшиеся ходы${sb?` + ${sb} за серию 🔥${PROG.streak}`:''}. Жетоны: 1 за уровень${st>=3?' + 1 за три звезды':', три звезды дают ещё 1'}. У вас ${PROG.tokens} жетонов — тратьте их в «Моём доме».${st<3?'<br>Для трёх звёзд уложитесь в '+Math.floor((S.solverBest||S.limit)+Math.max(1,S.limit-(S.solverBest||S.limit))*.4)+' ходов.':''}</p>
      <div class="acts2"><button class="sbtn soft" id="oChal" type="button">🤝 Вызвать друга</button></div>
      <div class="acts2"><button class="sbtn soft" id="oMain" type="button">Главная</button><button class="sbtn soft" id="oAgain" type="button">Ещё раз</button><button class="sbtn go" id="oNext" type="button">${next===S.L+1?'Дальше →':'К уровню '+next+' →'}</button></div>
-   </div>`);
+   </div></div>`);
   confetti(innerWidth/2,innerHeight*.35,extra.length?200:140);
   {const el=$('#rew');const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(reward*k);if(k<1&&el.isConnected)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
-  const afterWin=f=>()=>{closeOv();if(boss)chestPick(f);else f()};
+  const afterWin=f=>()=>{closeOv();if(boss)chestPick(f,S.L);else f()};
   $('#oChal').onclick=e=>{const b=e.currentTarget;chAsk(()=>chSend(chEncode(S.L,NC,S.moves,st,PROG.name),`Картотека, уровень ${S.L}: ${S.moves} ${plural(S.moves,'ход','хода','ходов')}. Сможете быстрее?`,b))};
   $('#oAgain').onclick=afterWin(()=>loadLevel(S.L,false));
   $('#oNext').onclick=afterWin(()=>loadLevel(next,false));
@@ -1614,7 +1615,7 @@ let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;});
 function totalStars(){return Object.values(PROG.best).reduce((a,b)=>a+(b||0),0)}
 /* ---------- Дата ---------- */
-function today(){try{const f=localStorage.getItem('kartoteka:fakeDate');if(/^\d{4}-\d\d-\d\d$/.test(f))return f}catch(e){}const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){try{const f=localStorage.getItem('kartoteka:fakeDate');if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&/^\d{4}-\d\d-\d\d$/.test(f))return f}catch(e){}const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function dateDiffDays(a,b){const p=a.split('-').map(Number),q=b.split('-').map(Number);return Math.round((Date.UTC(q[0],q[1]-1,q[2])-Date.UTC(p[0],p[1]-1,p[2]))/86400000)}
 function sheetBare(){const host=$('#ovHost');const ov=host.querySelector('.ov');if(ov)ov.style.background='var(--desk)';const sh=host.querySelector('.sheet');if(sh){sh.style.background='transparent';sh.style.boxShadow='none';sh.style.animation='none';sh.style.width='min(560px,100%)'}}
 
@@ -2474,7 +2475,7 @@ function dailyWin(){
   if(CH)return chWin();
   const st=starsFor(),first=!dailyDone();
   if(first){PROG.coins+=60;PROG.tokens+=3;PROG.daily={date:today()};PROG.st.daily=(PROG.st.daily||0)+1;questEv('daily');saveProg()}
-  questEv('win');sfx('win');const sm=seasonAdd(st),lg=first?lgWin('d'+today(),st,false):'';
+  questEv('win');sfx('win');const sm=first?seasonAdd(st):'',lg=first?lgWin('d'+today(),st,false):'';
   openOv(`<div class="band"><div class="eyebrow">Уровень дня</div><h2>${first?'Пройден!':'Пройден ещё раз'}</h2>
      <div class="bigstars">${[0,1,2].map(k=>`<span class="st${k<st?'':' off'}">★</span>`).join('')}</div></div>
    <div class="sbody">
@@ -2508,7 +2509,8 @@ function chDecode(code){
   }catch(e){return null}
 }
 const chLink=code=>location.href.split(/[?#]/)[0]+'?ch='+code;
-const chKey=c=>[c.L,c.nc,c.m,c.name].join('.');
+// награда за вызов: один раз на уровень и не больше 3 в день
+const chLeft=()=>{const d=PROG.ch.day;if(!d||d.d!==today())PROG.ch.day={d:today(),n:0};return 3-PROG.ch.day.n};
 // Раскладка: столбцы NC меняют и генерацию, и вёрстку, так что на телефоне уровень «для планшета» не собрать.
 // Самый надёжный вариант: берём тот же номер уровня в раскладке устройства и честно предупреждаем, что сравнение примерное
 function chBanner(c){return `Вызов друга. ${c.name||'Друг'}: ${c.m} ${plural(c.m,'ход','хода','ходов')}. Сможете быстрее?`+(c.nc!==NC?` Раскладка ${c.nc===5?'планшета':'телефона'}, сравнение примерное.`:'')}
@@ -2547,14 +2549,14 @@ function chOpen(c){
   closeOv();loadLevel(c.L,false,true,c);
 }
 function chWin(){
-  const c=CH,st=starsFor(),m=S.moves,beat=m<c.m,key=chKey(c),first=!PROG.ch.seen[key];
+  const c=CH,st=starsFor(),m=S.moves,beat=m<c.m,first=!PROG.ch.seen[c.L]&&chLeft()>0;
   let coins=0,tok=0;
-  if(first){coins=25+(beat?25:0);tok=1;PROG.coins+=coins;PROG.tokens+=tok;PROG.ch.seen[key]=1;const ks=Object.keys(PROG.ch.seen);if(ks.length>40)delete PROG.ch.seen[ks[0]]}
+  if(first){coins=25+(beat?25:0);tok=1;PROG.coins+=coins;PROG.tokens+=tok;PROG.ch.seen[c.L]=1;PROG.ch.day.n++}
   saveProg();sfx('win');mgCounters();
   const a={n:c.name||'Друг',m:c.m,st:c.st},b={n:'Вы',m,st};
   openOv(`<div class="band"><div class="eyebrow">Вызов друга, уровень ${c.L}</div><h2>${beat?'Вы быстрее!':m===c.m?'Ничья':'Друг пока быстрее'}</h2></div>
    <div class="sbody">${chCmp(a,b)}
-     ${first?`<div class="wextra"><div>Награда за вызов: <b>+${coins}</b> монет и <b>+${tok}</b> жетон${beat?' (с бонусом за победу)':''}</div></div>`:'<p class="note">Награда за этот вызов уже получена.</p>'}
+     ${first?`<div class="wextra"><div>Награда за вызов: <b>+${coins}</b> монет и <b>+${tok}</b> жетон${beat?' (с бонусом за победу)':''}</div></div>`:`<p class="note">${PROG.ch.seen[c.L]?'Награда за этот уровень уже получена.':'Сегодня награды за вызовы закончились, завтра будут снова.'}</p>`}
      ${c.nc!==NC?'<p class="note">У друга была другая раскладка, поэтому сравнение примерное.</p>':''}
      <div class="acts2"><button class="sbtn soft" id="oMain" type="button">В меню</button><button class="sbtn soft" id="oAgain" type="button">Ещё раз</button><button class="sbtn go" id="oAns" type="button">Ответить</button></div></div>`);
   if(beat)confetti(innerWidth/2,innerHeight*.35,120);
@@ -2658,7 +2660,10 @@ function bonusKeep(){
   $('#oNew').onclick=()=>{keepSkip=true;closeOv();openBonus()};
   $('#oKeep').onclick=()=>{PROG.tokens-=KEEP_COST;PROG.bonus.date=dayBefore(today());saveProg();mgCounters();sfx('coin');closeOv();openBonus();toast('Серия сохранена.')};
 }
-function openBonus(){
+let bonusNext=null;
+const bonusDone=()=>{const f=bonusNext;bonusNext=null;if(f)f();else homeMenu()};
+function openBonus(after){
+  if(after)bonusNext=after;
   if(bonusMissed())return bonusKeep();
   const due=bonusDue(),day=bonusStreak();
   const cells=GIFT.map((g,i)=>{const n=i+1;const got=n<day||(!due&&n===day);return `<div class="sd${got?' got':''}${due&&n===day?' today':''}">День ${n}<span class="sv">${g[0]}</span>${g[1]?`<span class="sv" style="font-size:11px">+${g[1]}<i class="tok" style="width:8px;height:8px"></i></span>`:''}</div>`}).join('');
@@ -2669,10 +2674,10 @@ function openBonus(){
      <p class="note">${due?`День ${day} подряд. Пропустите день — серия начнётся заново. На 7-й день большой подарок.`:'Сегодняшний подарок уже у вас. Завтра будет следующий.'}</p>
      <div class="acts2">${due?`<button class="sbtn soft" id="oLater" type="button">Позже</button><button class="sbtn go" id="oClaim" type="button">Забрать ${g[0]} монет${g[1]?' и '+g[1]+' жет.':''}</button>`:'<button class="sbtn go" id="oLater" type="button">Хорошо</button>'}</div>
    </div>`);
-  $('#oLater').onclick=()=>{closeOv();homeMenu()};
+  $('#oLater').onclick=()=>{closeOv();bonusDone()};
   const c=$('#oClaim');if(c)c.onclick=()=>{
     PROG.coins+=g[0];PROG.tokens+=g[1];keepSkip=false;PROG.bonus={date:today(),streak:day};PROG.st.gifts=(PROG.st.gifts||0)+1;saveProg();
-    closeOv();homeMenu();confetti(innerWidth/2,innerHeight*.3,120);
+    closeOv();bonusDone();confetti(innerWidth/2,innerHeight*.3,120);
     toast(`Подарок получен: +${g[0]} монет${g[1]?' и +'+g[1]+' жетона':''}.`);
   };
 }
@@ -2807,36 +2812,39 @@ function nyClaim(id){
   nyScreen();confetti(innerWidth/2,innerHeight*.3,90);
   toast(`${r.name}: уже в доме (${HOME.find(x=>x.id===r.room).name}). Награда: ${rw}.`);
 }
-function nyScreen(){
+let nyAfter=null;
+function nyScreen(after){
+  if(arguments.length)nyAfter=after||null;
   const n=nyS(),snow=n.snow,days=nyDaysLeft(),nx=nyNext();
   const rows=NY_REW.map((r,i)=>{const got=!!n.claimed[r.id],reach=snow>=r.at,can=reach&&i===nx;
     const extra=[r.coins?`${r.coins} <i class="coin"></i>`:'',r.tokens?`${r.tokens} <i class="tok"></i>`:''].filter(Boolean).join(' + ');
     return `<div class="task nyrow${got?' done':''}"><span class="nyic">${nyIcon(r.id)}</span><div class="nyinf"><div class="tn">${r.name}</div><div class="qmeta">${r.at} ❄ · ${HOME.find(x=>x.id===r.room).name} · ${extra}</div></div>${got?'<span class="check" aria-label="Получено">✓</span>':`<button class="tdo" data-ny="${r.id}" type="button" ${can?'':'disabled'}>${reach?'Забрать':'Ещё '+(r.at-snow)+' ❄'}</button>`}</div>`}).join('');
   const at=NY_REW.map(r=>r.at),k=at.findIndex(a=>snow<a),lo=k>0?at[k-1]:0,frac=k<0?1:(k+(snow-lo)/(at[k]-lo))/at.length;
   const nextTxt=nx<0?'Все награды собраны':snow>=NY_REW[nx].at?'Награда готова, можно забрать':`До следующей награды: ${NY_REW[nx].at-snow} ❄`;
-  openOv(`<div class="band red"><div class="eyebrow">До 10 января</div><h2>Новогодняя ярмарка</h2></div>
+  openOv(`<div class="${nyAfter?'nodis':''}"><div class="band red"><div class="eyebrow">До 10 января</div><h2>Новогодняя ярмарка</h2></div>
    <div class="sbody"><div class="stats2"><div class="stat"><span class="k">Снежинки</span><span class="v">❄ ${snow}</span></div><div class="stat"><span class="k">Осталось</span><span class="v">${days}<small>${plural(days,'день','дня','дней')}</small></span></div></div>
      <div class="nybar" role="img" aria-label="${nextTxt}"><i style="width:${Math.round(100*frac)}%"></i>${NY_REW.map((r,i)=>`<b class="${snow>=r.at?'on':''}" style="left:${(100*(i+1)/at.length).toFixed(1)}%"></b>`).join('')}</div>
      <p class="note">${nextTxt}. Снежинки лежат в колоде: 1-3 в обычном уровне, 5 в каждом десятом.</p>
      <div class="tasks">${rows}</div>
      <p class="note">Украшения появятся в доме и останутся после ярмарки.</p>
-     <div class="acts2"><button class="sbtn soft" id="oHome" type="button">Главная</button><button class="sbtn go" id="oClose" type="button">Играть</button></div></div>`);
+     <div class="acts2"><button class="sbtn soft" id="oHome" type="button">Главная</button><button class="sbtn go" id="oClose" type="button">Играть</button></div></div></div>`);
   ensureDefs();
-  $('#oHome').onclick=()=>{closeOv();homeMenu()};$('#oClose').onclick=closeOv;
+  const fin=()=>{closeOv();const f=nyAfter;nyAfter=null;return f};
+  $('#oHome').onclick=()=>{const f=fin();if(f)f();else homeMenu()};$('#oClose').onclick=()=>{const f=fin();if(f)f()};
   $('#ovHost').querySelectorAll('[data-ny]').forEach(b=>b.onclick=()=>nyClaim(b.dataset.ny));
 }
 function nyIntro(after){
   if(!nyActive()||nyS().intro===nySeason()){after();return}
   nyS().intro=nySeason();saveProg();const days=nyDaysLeft();
-  openOv(`<div class="band red"><div class="eyebrow">Осталось ${days} ${plural(days,'день','дня','дней')}</div><h2>Новогодняя ярмарка</h2></div>
+  openOv(`<div class="nodis"><div class="band red"><div class="eyebrow">Осталось ${days} ${plural(days,'день','дня','дней')}</div><h2>Новогодняя ярмарка</h2></div>
    <div class="sbody"><ul>
      <li>В уровнях появились <b>❄ снежинки</b>: 1-3 в обычном уровне, 5 в каждом десятом. Они лежат в колоде, как монетки.</li>
      <li>На ярмарке за снежинки дают <b>украшения для дома</b>: ёлку, гирлянду, венок, снеговика и другое. Ещё монеты и жетоны.</li>
      <li>Когда ярмарка закончится, украшения останутся.</li>
    </ul>
-   <div class="acts2"><button class="sbtn soft" id="oLater" type="button">Играть</button><button class="sbtn go" id="oFair" type="button">На ярмарку</button></div></div>`);
+   <div class="acts2"><button class="sbtn soft" id="oLater" type="button">Играть</button><button class="sbtn go" id="oFair" type="button">На ярмарку</button></div></div></div>`);
   $('#oLater').onclick=()=>{closeOv();after()};
-  $('#oFair').onclick=()=>{closeOv();nyScreen()};
+  $('#oFair').onclick=()=>{closeOv();nyScreen(after)};
 }
 
 /* ---------- Звуки ---------- */
@@ -3099,9 +3107,9 @@ function newsScreen(grant,after){
   $('#oClose').onclick=()=>{closeOv();sfx('coin');after()};
 }
 
-function homeMenu(){
+function homeMenu(quiet){
   if(dailyMode)loadLevel(PROG.level||1,true);
-  const mm=medalMsg();
+  const mm=quiet?'':medalMsg();
   const resume=!!(S&&(S.L>1||S.moves>0)),hp=homeStats(),due=bonusDue(),qr=questsReady(),found=Object.keys(PROG.album).length,sr=seasonReady(),ar=albumReady();
   const nc=nextChest(),cprog=(PROG.top||PROG.level||1)-1-(nc-10);
   const inst=deferredPrompt?'<button class="sbtn soft" id="hInstall" type="button">⬇ Установить приложение</button>':'';
@@ -3298,29 +3306,35 @@ function wheelGame(){
       $('#mgWAct').innerHTML=`<div class="mg-prize">Выпало: <b>${prizeTxt(p)}</b></div>${p.h?'<p class="note">Бесплатная подсказка уже ждёт вас в игре.</p>':''}`},red?300:4300)};
 }
 /* Три сундука после каждого десятого уровня */
-function chestPick(done){
+function chestPick(done,L){
+  L=L||S.L;
   const pr=shuffle([{c:50+10*mgRnd(6)},{t:1+mgRnd(2)},{h:1}],Math.random);let got=false;
-  openOv(`<div class="mg"><div class="band red"><div class="eyebrow">Награда за ${S.L} уровней</div><h2>Выберите сундук</h2></div>
+  openOv(`<div class="mg"><div class="band red"><div class="eyebrow">Награда за ${L} уровней</div><h2>Выберите сундук</h2></div>
    <div class="sbody"><div class="mg-chests">${pr.map((p,i)=>`<button class="mg-chest" data-i="${i}" type="button" aria-label="Сундук ${i+1}"><span class="mg-cico">🧰</span><small>&nbsp;</small></button>`).join('')}</div>
      <p class="note" id="mgCn">В одном сундуке монеты, в другом жетоны, в третьем бесплатная подсказка. Забрать можно только один.</p>
      <div class="acts2"><button class="sbtn go" id="mgNext" type="button" disabled>Дальше</button></div></div></div>`);
   const bs=[...$('#ovHost').querySelectorAll('.mg-chest')];
-  bs.forEach((b,i)=>b.onclick=()=>{if(got)return;got=true;givePrize(pr[i]);sfx('win');confetti(innerWidth/2,innerHeight*.4,100);
+  bs.forEach((b,i)=>b.onclick=()=>{if(got)return;got=true;delete PROG.chestPick;givePrize(pr[i]);sfx('win');confetti(innerWidth/2,innerHeight*.4,100);
     bs.forEach((x,k)=>{x.classList.add(k===i?'pick':'dim');x.querySelector('.mg-cico').textContent=pr[k].c?'🪙':pr[k].t?'💎':'💡';x.querySelector('small').innerHTML=pr[k].h?'подсказка':prizeTxt(pr[k])});
     $('#mgCn').textContent='Остальные сундуки были такими. Ваш приз уже получен.';$('#mgNext').disabled=false;$('#mgNext').focus()});
   $('#mgNext').onclick=()=>{closeOv();done()};
 }
 
-$('#bLevels').onclick=homeMenu;
+const chestPending=f=>{if(PROG.chestPick)chestPick(f,PROG.chestPick);else f()};
+$('#bLevels').onclick=()=>homeMenu();
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{layout();render()},80)});
 NC=(Math.min(innerWidth,screen.width||innerWidth)>=700&&innerHeight>=560)?5:4;
 document.documentElement.classList.toggle('wide',NC===5);
 // ссылку-вызов читаем один раз и сразу убираем из адреса, чтобы она не срабатывала при обновлении
 let CHIN=null;try{const u=new URL(location.href),q=u.searchParams.get('ch');if(q!==null){CHIN=chDecode(q);u.searchParams.delete('ch');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
 lgS();
-layout();loadLevel(PROG.level||1,true);if(!CHIN)homeMenu();nyFx();
-if(CHIN)chOpen(CHIN);
-else{const go=()=>retGift(()=>nyIntro(()=>lgPending(()=>{if(bonusDue())openBonus();else homeMenu()})));if(NEWS12)news12(go);else if(NEWS_GRANT>=0)newsScreen(NEWS_GRANT,go);else if(RET||(nyActive()&&nyS().intro!==nySeason())||bonusDue()||lgDue())go()}
+layout();loadLevel(PROG.level||1,true);
+const chain=NEWS12||NEWS_GRANT>=0||RET||(nyActive()&&nyS().intro!==nySeason())||bonusDue()||lgDue()||PROG.chestPick;
+if(!CHIN)homeMenu(!!chain);nyFx();
+// вызов друга открываем в конце цепочки, чтобы подарки и итоги не потерялись
+const fin=()=>{if(CHIN){if(bonusDue())openBonus(()=>chOpen(CHIN));else chOpen(CHIN)}else if(bonusDue())openBonus();else homeMenu()};
+const go=()=>retGift(()=>nyIntro(()=>lgPending(()=>chestPending(fin))));
+if(NEWS12)news12(go);else if(NEWS_GRANT>=0)newsScreen(NEWS_GRANT,go);else if(chain)go();else if(CHIN)chOpen(CHIN);
 </script>
 
 <script>
