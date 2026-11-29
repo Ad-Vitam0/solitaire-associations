@@ -1,5 +1,5 @@
 /* Пасьянс Картотека — service worker для офлайна */
-const VERSION = 'kartoteka-v16';
+const VERSION = 'kartoteka-v17';
 const CORE = [
   './',
   './index.html',
